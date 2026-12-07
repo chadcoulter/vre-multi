@@ -1,6 +1,14 @@
 name = "vre_lean"
 version = "0.1.0"
-defaultTargets = ["vre_validator", "Phase2"]
+defaultTargets = ["vre_validator", "Phase2", "Phase3", "Phase4"]
+
+[[lean_lib]]
+name = "Phase4"
+srcDir = "src"
+
+[[lean_lib]]
+name = "Phase3"
+srcDir = "src"
 
 [[lean_lib]]
 name = "Phase2"

@@ -1,0 +1,40 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+require_relative '../lib/vre/provider'
+
+usage = 'usage: ruby bin/hermes-vre [-tool NAME] < turns.txt'
+tool = 'inspect'
+begin
+  until ARGV.empty?
+    case (arg = ARGV.shift)
+    when '-h', '-help', '--help' then puts usage; exit
+    when '-tool', '--tool' then tool = ARGV.shift or abort usage
+    when /\A--?tool=(.*)\z/m then tool = Regexp.last_match(1)
+    when '--' then abort usage unless ARGV.empty?
+    else abort usage
+    end
+  end
+  rt = VRE::Phase4::Config.runtime
+  STDIN.binmode
+  STDOUT.sync = true
+  ctx = VRE::GateContext.new
+  while (line = STDIN.gets("\n", 8195))
+    if line.bytesize == 8195 && !line.end_with?("\n")
+      loop do
+        part = STDIN.gets("\n", 8195)
+        break if !part || part.end_with?("\n")
+      end
+    end
+    line.delete_suffix!("\r") if line.delete_suffix!("\n")
+    record = if line.bytesize > 8192
+               {reason: 'input_limit', route: 'block'}
+             else
+               rt.turn(ctx, line.force_encoding(Encoding::UTF_8), tool)
+             end
+    STDOUT.puts VRE::Phase4.json(record)
+  end
+rescue VRE::Phase4::ConfigError => e
+  abort e.message
+rescue Interrupt
+  exit
+end

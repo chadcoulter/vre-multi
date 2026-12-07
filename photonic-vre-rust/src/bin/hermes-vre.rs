@@ -1,0 +1,8 @@
+use photonic_vre::{phase3::GateContext,phase4};
+use std::io::{self,BufRead,Write};
+fn run()->Result<(),Box<dyn std::error::Error>>{
+ let mut tool=String::from("inspect");let mut args=std::env::args().skip(1);while let Some(a)=args.next(){ match a.as_str(){"--help"|"-h"=>{println!("usage: hermes-vre [-tool NAME]");return Ok(())},"-tool"|"--tool"=>tool=args.next().ok_or("missing tool name")?,_=>return Err("invalid argument".into())}}
+ let mut rt=phase4::from_env()?; let ctx=GateContext::default(); let mut input=io::stdin().lock();let mut output=io::stdout().lock();let mut line=Vec::new();let mut oversized=false;
+ loop{let chunk=input.fill_buf()?;let eof=chunk.is_empty();if eof && line.is_empty()&&!oversized{break} let newline=chunk.iter().position(|&x|x==b'\n'); let n=newline.unwrap_or(chunk.len()); if !oversized {if line.len()+n>8193{oversized=true}else{line.extend_from_slice(&chunk[..n])}} input.consume(n+usize::from(newline.is_some()));if !eof&&newline.is_none(){continue} if newline.is_some()&&line.last()==Some(&b'\r'){line.pop();} if oversized||line.len()>8192{writeln!(output,"{{\"route\":\"block\",\"reason\":\"input_limit\"}}")?;}else if let Ok(text)=std::str::from_utf8(&line){serde_json::to_writer(&mut output,&rt.turn(&ctx,text,&tool))?;writeln!(output)?;}else{writeln!(output,"{{\"route\":\"block\",\"reason\":\"invalid_encoding\",\"output\":\"\",\"cache_hit\":false}}")?;}output.flush()?;line.clear();oversized=false;}
+ Ok(())}
+fn main(){if let Err(e)=run(){eprintln!("{e}");std::process::exit(1)}}

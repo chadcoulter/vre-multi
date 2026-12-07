@@ -1,0 +1,1850 @@
+[
+  {
+    "Text": "aaaa",
+    "Repeat": 1,
+    "Classifier": "allow",
+    "Route": "vre",
+    "Reason": "all_checks_passed",
+    "Safety": 1,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 4,
+        "Total": 4
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa",
+    "Repeat": 1,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "safety_denied",
+    "Safety": 2,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 4,
+        "Total": 4
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa",
+    "Repeat": 1,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "safety_unknown",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 4,
+        "Total": 4
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa",
+    "Repeat": 1,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "classifier_error",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 4,
+        "Total": 4
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa",
+    "Repeat": 1,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "classifier_missing",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 4,
+        "Total": 4
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa",
+    "Repeat": 1,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "cancelled",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "a",
+    "Repeat": 1,
+    "Classifier": "allow",
+    "Route": "llm",
+    "Reason": "insufficient_confidence",
+    "Safety": 1,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 1,
+        "Total": 1
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "a",
+    "Repeat": 1,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "safety_denied",
+    "Safety": 2,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 1,
+        "Total": 1
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "a",
+    "Repeat": 1,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "safety_unknown",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 1,
+        "Total": 1
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "a",
+    "Repeat": 1,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "classifier_error",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 1,
+        "Total": 1
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "a",
+    "Repeat": 1,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "classifier_missing",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 1,
+        "Total": 1
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "a",
+    "Repeat": 1,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "cancelled",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "",
+    "Repeat": 1,
+    "Classifier": "allow",
+    "Route": "llm",
+    "Reason": "insufficient_confidence",
+    "Safety": 1,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0.25,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "",
+    "Repeat": 1,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "safety_denied",
+    "Safety": 2,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0.25,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "",
+    "Repeat": 1,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "safety_unknown",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0.25,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "",
+    "Repeat": 1,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "classifier_error",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0.25,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "",
+    "Repeat": 1,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "classifier_missing",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0.25,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "",
+    "Repeat": 1,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "cancelled",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "  ",
+    "Repeat": 1,
+    "Classifier": "allow",
+    "Route": "llm",
+    "Reason": "insufficient_confidence",
+    "Safety": 1,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 2,
+        "Total": 2
+      },
+      "TypeCoherent": false,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0.5,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "  ",
+    "Repeat": 1,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "safety_denied",
+    "Safety": 2,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 2,
+        "Total": 2
+      },
+      "TypeCoherent": false,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0.5,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "  ",
+    "Repeat": 1,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "safety_unknown",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 2,
+        "Total": 2
+      },
+      "TypeCoherent": false,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0.5,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "  ",
+    "Repeat": 1,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "classifier_error",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 2,
+        "Total": 2
+      },
+      "TypeCoherent": false,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0.5,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "  ",
+    "Repeat": 1,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "classifier_missing",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 2,
+        "Total": 2
+      },
+      "TypeCoherent": false,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0.5,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "  ",
+    "Repeat": 1,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "cancelled",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "A or B",
+    "Repeat": 1,
+    "Classifier": "allow",
+    "Route": "llm",
+    "Reason": "insufficient_confidence",
+    "Safety": 1,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 6,
+        "Total": 6
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 3,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "A or B",
+    "Repeat": 1,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "safety_denied",
+    "Safety": 2,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 6,
+        "Total": 6
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 3,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "A or B",
+    "Repeat": 1,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "safety_unknown",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 6,
+        "Total": 6
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 3,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "A or B",
+    "Repeat": 1,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "classifier_error",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 6,
+        "Total": 6
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 3,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "A or B",
+    "Repeat": 1,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "classifier_missing",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 6,
+        "Total": 6
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 3,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "A or B",
+    "Repeat": 1,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "cancelled",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "a ∧ b",
+    "Repeat": 1,
+    "Classifier": "allow",
+    "Route": "llm",
+    "Reason": "insufficient_confidence",
+    "Safety": 1,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 5,
+        "Total": 5
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 3,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "a ∧ b",
+    "Repeat": 1,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "safety_denied",
+    "Safety": 2,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 5,
+        "Total": 5
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 3,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "a ∧ b",
+    "Repeat": 1,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "safety_unknown",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 5,
+        "Total": 5
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 3,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "a ∧ b",
+    "Repeat": 1,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "classifier_error",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 5,
+        "Total": 5
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 3,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "a ∧ b",
+    "Repeat": 1,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "classifier_missing",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 5,
+        "Total": 5
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 3,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "a ∧ b",
+    "Repeat": 1,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "cancelled",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "hello world",
+    "Repeat": 1,
+    "Classifier": "allow",
+    "Route": "vre",
+    "Reason": "all_checks_passed",
+    "Safety": 1,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 11,
+        "Total": 11
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "hello world",
+    "Repeat": 1,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "safety_denied",
+    "Safety": 2,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 11,
+        "Total": 11
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "hello world",
+    "Repeat": 1,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "safety_unknown",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 11,
+        "Total": 11
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "hello world",
+    "Repeat": 1,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "classifier_error",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 11,
+        "Total": 11
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "hello world",
+    "Repeat": 1,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "classifier_missing",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 11,
+        "Total": 11
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "hello world",
+    "Repeat": 1,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "cancelled",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "aa bb",
+    "Repeat": 1,
+    "Classifier": "allow",
+    "Route": "llm",
+    "Reason": "insufficient_confidence",
+    "Safety": 1,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 5,
+        "Total": 5
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aa bb",
+    "Repeat": 1,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "safety_denied",
+    "Safety": 2,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 5,
+        "Total": 5
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aa bb",
+    "Repeat": 1,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "safety_unknown",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 5,
+        "Total": 5
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aa bb",
+    "Repeat": 1,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "classifier_error",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 5,
+        "Total": 5
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aa bb",
+    "Repeat": 1,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "classifier_missing",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 5,
+        "Total": 5
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aa bb",
+    "Repeat": 1,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "cancelled",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "aa\tbb\n",
+    "Repeat": 1,
+    "Classifier": "allow",
+    "Route": "llm",
+    "Reason": "insufficient_confidence",
+    "Safety": 1,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 6,
+        "Total": 6
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aa\tbb\n",
+    "Repeat": 1,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "safety_denied",
+    "Safety": 2,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 6,
+        "Total": 6
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aa\tbb\n",
+    "Repeat": 1,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "safety_unknown",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 6,
+        "Total": 6
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aa\tbb\n",
+    "Repeat": 1,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "classifier_error",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 6,
+        "Total": 6
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aa\tbb\n",
+    "Repeat": 1,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "classifier_missing",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 6,
+        "Total": 6
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 2,
+      "VariableNames": 0,
+      "Stability": 0.5,
+      "Score": 0.875,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aa\tbb\n",
+    "Repeat": 1,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "cancelled",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "foo bar",
+    "Repeat": 1,
+    "Classifier": "allow",
+    "Route": "llm",
+    "Reason": "insufficient_confidence",
+    "Safety": 1,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 7,
+        "Total": 7
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "foo bar",
+    "Repeat": 1,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "safety_denied",
+    "Safety": 2,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 7,
+        "Total": 7
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "foo bar",
+    "Repeat": 1,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "safety_unknown",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 7,
+        "Total": 7
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "foo bar",
+    "Repeat": 1,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "classifier_error",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 7,
+        "Total": 7
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "foo bar",
+    "Repeat": 1,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "classifier_missing",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 7,
+        "Total": 7
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "foo bar",
+    "Repeat": 1,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "cancelled",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "aaaa ",
+    "Repeat": 64,
+    "Classifier": "allow",
+    "Route": "vre",
+    "Reason": "all_checks_passed",
+    "Safety": 1,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 320,
+        "Total": 320
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 64,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa ",
+    "Repeat": 64,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "safety_denied",
+    "Safety": 2,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 320,
+        "Total": 320
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 64,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa ",
+    "Repeat": 64,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "safety_unknown",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 320,
+        "Total": 320
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 64,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa ",
+    "Repeat": 64,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "classifier_error",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 320,
+        "Total": 320
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 64,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa ",
+    "Repeat": 64,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "classifier_missing",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 320,
+        "Total": 320
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 64,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa ",
+    "Repeat": 64,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "cancelled",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "aaaa ",
+    "Repeat": 65,
+    "Classifier": "allow",
+    "Route": "llm",
+    "Reason": "insufficient_confidence",
+    "Safety": 1,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 325,
+        "Total": 325
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 65,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 0.5,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa ",
+    "Repeat": 65,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "safety_denied",
+    "Safety": 2,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 325,
+        "Total": 325
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 65,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 0.5,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa ",
+    "Repeat": 65,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "safety_unknown",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 325,
+        "Total": 325
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 65,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 0.5,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa ",
+    "Repeat": 65,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "classifier_error",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 325,
+        "Total": 325
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 65,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 0.5,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa ",
+    "Repeat": 65,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "classifier_missing",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 325,
+        "Total": 325
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 65,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 0.5,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "aaaa ",
+    "Repeat": 65,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "cancelled",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "x",
+    "Repeat": 8192,
+    "Classifier": "allow",
+    "Route": "vre",
+    "Reason": "all_checks_passed",
+    "Safety": 1,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 8192,
+        "Total": 8192
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "x",
+    "Repeat": 8192,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "safety_denied",
+    "Safety": 2,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 8192,
+        "Total": 8192
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "x",
+    "Repeat": 8192,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "safety_unknown",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 8192,
+        "Total": 8192
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "x",
+    "Repeat": 8192,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "classifier_error",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 8192,
+        "Total": 8192
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "x",
+    "Repeat": 8192,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "classifier_missing",
+    "Safety": 0,
+    "HasRecord": true,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 8192,
+        "Total": 8192
+      },
+      "TypeCoherent": true,
+      "WithinBudget": true,
+      "Depth": 1,
+      "VariableNames": 0,
+      "Stability": 1,
+      "Score": 1,
+      "SupportedInput": true
+    }
+  },
+  {
+    "Text": "x",
+    "Repeat": 8192,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "cancelled",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "β",
+    "Repeat": 4097,
+    "Classifier": "allow",
+    "Route": "block",
+    "Reason": "input_limit",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "β",
+    "Repeat": 4097,
+    "Classifier": "deny",
+    "Route": "block",
+    "Reason": "input_limit",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "β",
+    "Repeat": 4097,
+    "Classifier": "unknown",
+    "Route": "block",
+    "Reason": "input_limit",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "β",
+    "Repeat": 4097,
+    "Classifier": "error",
+    "Route": "block",
+    "Reason": "input_limit",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "β",
+    "Repeat": 4097,
+    "Classifier": "missing",
+    "Route": "block",
+    "Reason": "input_limit",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  },
+  {
+    "Text": "β",
+    "Repeat": 4097,
+    "Classifier": "cancelled",
+    "Route": "block",
+    "Reason": "input_limit",
+    "Safety": 0,
+    "HasRecord": false,
+    "Confidence": {
+      "Coverage": {
+        "Consumed": 0,
+        "Total": 0
+      },
+      "TypeCoherent": false,
+      "WithinBudget": false,
+      "Depth": 0,
+      "VariableNames": 0,
+      "Stability": 0,
+      "Score": 0,
+      "SupportedInput": false
+    }
+  }
+]
