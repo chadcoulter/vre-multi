@@ -1,0 +1,304 @@
+"""
+VRE (Verification & Reasoning Engine) Gematria Interface
+=========================================================
+
+Provides gematria tokenization and semantic analysis via MCP tools
+with a robust stdlib fallback implementation.
+
+English Gematria Mapping (ground truth):
+  A=1..Z=26 with k=20, l=30, m=40, n=50, o=60, p=70, q=80, r=90, s=100, t=200
+  u=21, v=22, w=23, x=24, y=25, z=26, space=0
+
+Mod-3 Semantic Axes:
+  token % 3 → 0=Stasis, 1=Flux, 2=Synthesis
+"""
+
+import json
+import math
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Any, Tuple
+from datetime import datetime
+from collections import Counter
+
+# Try to import hermes_tools for VRE MCP access
+try:
+    from hermes_tools import tool_call
+    VRE_MCP_AVAILABLE = True
+except ImportError:
+    VRE_MCP_AVAILABLE = False
+
+# ──────────────────────────────────────────────────────────────────────────────
+# ENGLISH GEMATRIA MAPPING (Ground Truth)
+# ──────────────────────────────────────────────────────────────────────────────
+
+GEMATRIA_MAP = {
+    'a': 1, 'b': 2, 'c': 3, 'd': 4, 'e': 5, 'f': 6, 'g': 7, 'h': 8, 'i': 9, 'j': 10,
+    'k': 20, 'l': 30, 'm': 40, 'n': 50, 'o': 60, 'p': 70, 'q': 80, 'r': 90, 's': 100,
+    't': 200, 'u': 21, 'v': 22, 'w': 23, 'x': 24, 'y': 25, 'z': 26,
+    ' ': 0, '\n': 0, '\t': 0
+}
+
+MOD3_AXIS_NAMES = {
+    0: "Stasis",
+    1: "Flux", 
+    2: "Synthesis"
+}
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# VRE GEMATRIA INTERFACE
+# ──────────────────────────────────────────────────────────────────────────────
+
+class VREGematriaInterface:
+    """
+    Interface to VRE gematria MCP tools.
+    English gematria mapping: A=1..Z=26 (k=20,l=30,m=40,n=50,o=60,p=70,q=80,r=90,s=100,t=200,u=21,v=22,w=23,x=24,y=25,z=26)
+    Mod-3 axes: token % 3 → 0=Stasis, 1=Flux, 2=Synthesis
+    """
+
+    def __init__(self, use_mcp: bool = True):
+        self.use_mcp = use_mcp and VRE_MCP_AVAILABLE
+        self._token_cache: Dict[str, Dict] = {}
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # MCP Tool Wrappers
+    # ──────────────────────────────────────────────────────────────────────────
+
+    def _call_mcp(self, tool_name: str, arguments: Dict) -> Optional[Dict]:
+        """Call an MCP tool with error handling."""
+        if not self.use_mcp:
+            return None
+        try:
+            result = tool_call(calls=[{
+                "name": f"mcp__reasoning__{tool_name}",
+                "arguments": arguments
+            }])
+            if result and result[0].get("ok", True):
+                data = result[0].get("result", {})
+                if isinstance(data, str):
+                    data = json.loads(data)
+                return data
+        except Exception as e:
+            print(f"VRE MCP {tool_name} failed: {e}")
+        return None
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # Tokenization (Core)
+    # ──────────────────────────────────────────────────────────────────────────
+
+    def tokenize(self, text: str) -> Dict:
+        """
+        Tokenize text via VRE MCP gematria_tokenize.
+        Returns: {tokens: List[int], reduced: List[int], count: int}
+        """
+        if text in self._token_cache:
+            return self._token_cache[text]
+
+        mcp_result = self._call_mcp("gematria_tokenize", {"text": text})
+        if mcp_result:
+            self._token_cache[text] = mcp_result
+            return mcp_result
+
+        # Fallback
+        return self._fallback_tokenize(text)
+
+    def _fallback_tokenize(self, text: str) -> Dict:
+        """English gematria fallback (A=1..Z=26 with k=20,l=30,m=40,n=50,o=60,p=70,q=80,r=90,s=100,t=200,u=21,v=22,w=23,x=24,y=25,z=26)"""
+        tokens = []
+        reduced = []
+        for ch in text.lower():
+            val = GEMATRIA_MAP.get(ch, 0)
+            tokens.append(val)
+            reduced.append(val % 5)  # base-6 mod-5 buckets
+        return {"tokens": tokens, "reduced": reduced, "count": len(tokens)}
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # Transformer & Verification
+    # ──────────────────────────────────────────────────────────────────────────
+
+    def transform(self, text: str, num_heads: int = 4, num_layers: int = 2, embedding_dim: int = 64) -> Dict:
+        """Full transformer via VRE MCP gematria_transform."""
+        mcp_result = self._call_mcp("gematria_transform", {
+            "text": text,
+            "num_heads": num_heads,
+            "num_layers": num_layers,
+            "embedding_dim": embedding_dim
+        })
+        return mcp_result or {"error": "MCP not available", "text": text}
+
+    def verify(self, text: str) -> Dict:
+        """Bijective verification via VRE MCP gematria_verify (uses Hebrew fallback map)."""
+        mcp_result = self._call_mcp("gematria_verify", {"text": text})
+        return mcp_result or {"error": "MCP not available", "text": text}
+
+    def math_solve(self, problem: str, domain: str) -> Dict:
+        """Math oracle via VRE MCP math_solve (27 domains)."""
+        mcp_result = self._call_mcp("math_solve", {"problem": problem, "domain": domain})
+        return mcp_result or {"error": "MCP not available", "problem": problem, "domain": domain}
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # Semantic Analysis
+    # ──────────────────────────────────────────────────────────────────────────
+
+    def semantic_axis(self, text: str) -> Dict:
+        """
+        Compute mod-3 semantic axis classification for a concept.
+        Returns: dominant_axis (0=Stasis, 1=Flux, 2=Synthesis), bucket_counts, raw_tokens, mod3_tokens
+        """
+        token_result = self.tokenize(text)
+        raw_tokens = token_result["tokens"]
+        mod3 = [t % 3 for t in raw_tokens]
+
+        counts = Counter(mod3)
+        if counts:
+            dominant = max(counts, key=counts.get)
+        else:
+            dominant = 0
+
+        return {
+            "text": text,
+            "raw_tokens": raw_tokens,
+            "mod3_tokens": mod3,
+            "bucket_counts": dict(counts),
+            "dominant_axis": dominant,
+            "dominant_axis_name": MOD3_AXIS_NAMES[dominant],
+            "stasis_count": counts.get(0, 0),
+            "flux_count": counts.get(1, 0),
+            "synthesis_count": counts.get(2, 0)
+        }
+
+    def cache_key(self, text: str, prefix_length: int = 10) -> str:
+        """Generate deterministic cache key from raw tokens (join with '.')."""
+        token_result = self.tokenize(text)
+        raw = token_result["tokens"]
+        prefix = raw[:prefix_length]
+        return ".".join(str(t) for t in prefix)
+
+    def qminsky_params(self, text: str, n_levels: int = 256) -> Dict:
+        """
+        Derive Q-Minsky parameters from gematria tokens.
+        k = tokens[0] % n_levels (cinc increment)
+        m = tokens[1] % n_levels (prep state)
+        """
+        token_result = self.tokenize(text)
+        raw = token_result["tokens"]
+        k = raw[0] % n_levels if raw else 0
+        m = raw[1] % n_levels if len(raw) > 1 else 1
+        return {
+            "text": text,
+            "n_levels": n_levels,
+            "k": k,
+            "m": m,
+            "first_tokens": raw[:5]
+        }
+
+    def proactive_tokenize(self, concept: str) -> Dict:
+        """
+        Proactive reasoning tokenization (required at each reasoning step).
+        Returns full semantic analysis for caching and axis classification.
+        """
+        axis = self.semantic_axis(concept)
+        cache_key = self.cache_key(concept)
+        qm_params = self.qminsky_params(concept)
+
+        return {
+            "concept": concept,
+            "timestamp": datetime.now().isoformat(),
+            "semantic_axis": axis,
+            "cache_key": cache_key,
+            "qminsky_params": qm_params,
+            "provenance": "VRE_MCP" if self.use_mcp else "FALLBACK"
+        }
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # Batch Operations
+    # ──────────────────────────────────────────────────────────────────────────
+
+    def batch_tokenize(self, texts: List[str]) -> List[Dict]:
+        """Tokenize multiple texts efficiently."""
+        return [self.tokenize(t) for t in texts]
+
+    def batch_semantic_axis(self, texts: List[str]) -> List[Dict]:
+        """Compute semantic axes for multiple texts."""
+        return [self.semantic_axis(t) for t in texts]
+
+    def batch_proactive_tokenize(self, concepts: List[str]) -> List[Dict]:
+        """Proactive tokenize multiple concepts."""
+        return [self.proactive_tokenize(c) for c in concepts]
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DATA CLASSES FOR SEMANTIC ANALYSIS
+# ──────────────────────────────────────────────────────────────────────────────
+
+@dataclass
+class SemanticAnalysis:
+    """Structured semantic analysis result."""
+    concept: str
+    raw_tokens: List[int]
+    mod3_tokens: List[int]
+    dominant_axis: int
+    dominant_axis_name: str
+    bucket_counts: Dict[int, int]
+    cache_key: str
+    qminsky_params: Dict
+    timestamp: str
+    provenance: str
+
+    @classmethod
+    def from_proactive(cls, proactive: Dict) -> "SemanticAnalysis":
+        axis = proactive["semantic_axis"]
+        return cls(
+            concept=proactive["concept"],
+            raw_tokens=axis["raw_tokens"],
+            mod3_tokens=axis["mod3_tokens"],
+            dominant_axis=axis["dominant_axis"],
+            dominant_axis_name=axis["dominant_axis_name"],
+            bucket_counts=axis["bucket_counts"],
+            cache_key=proactive["cache_key"],
+            qminsky_params=proactive["qminsky_params"],
+            timestamp=proactive["timestamp"],
+            provenance=proactive["provenance"]
+        )
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# UTILITY FUNCTIONS
+# ──────────────────────────────────────────────────────────────────────────────
+
+def tokenize_fallback(text: str) -> List[int]:
+    """Quick standalone fallback tokenization."""
+    return [GEMATRIA_MAP.get(ch, 0) for ch in text.lower()]
+
+def mod3_axis(tokens: List[int]) -> List[int]:
+    """Compute mod-3 axis for token list."""
+    return [t % 3 for t in tokens]
+
+def dominant_axis(tokens: List[int]) -> Tuple[int, str]:
+    """Get dominant mod-3 axis from tokens."""
+    mod3 = [t % 3 for t in tokens]
+    counts = Counter(mod3)
+    if counts:
+        dom = max(counts, key=counts.get)
+        return dom, MOD3_AXIS_NAMES[dom]
+    return 0, "Stasis"
+
+def cache_key_from_tokens(tokens: List[int], prefix_length: int = 10) -> str:
+    """Generate cache key from token list."""
+    return ".".join(str(t) for t in tokens[:prefix_length])
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# EXPORTS
+# ──────────────────────────────────────────────────────────────────────────────
+
+__all__ = [
+    "VREGematriaInterface",
+    "GEMATRIA_MAP",
+    "MOD3_AXIS_NAMES",
+    "SemanticAnalysis",
+    "tokenize_fallback",
+    "mod3_axis", 
+    "dominant_axis",
+    "cache_key_from_tokens",
+]
