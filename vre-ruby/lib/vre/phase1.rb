@@ -490,11 +490,20 @@ module VRE
           )
         when Quantifier
           new_subst = dup
-          delete(node.var)
+          binder, body = node.var, node.body
+          new_subst.delete(binder)
+          used = Phase1.free_vars(body)
+          incoming = new_subst.select { |k,_| used.include?(k) }.values.flat_map { |v| Phase1.free_vars(v) }
+          if incoming.include?(binder)
+            fresh = binder + '_'
+            fresh += '_' while used.include?(fresh) || incoming.include?(fresh) || new_subst.key?(fresh)
+            body = Substitution[binder => Variable.new(name: fresh)].apply(body)
+            binder = fresh
+          end
           Quantifier.new(
             quant_type: node.quant_type,
-            var: node.var,
-            body: Substitution(new_subst).apply(node.body)
+            var: binder,
+            body: new_subst.apply(body)
           )
         when Conditional
           Conditional.new(
@@ -511,7 +520,7 @@ module VRE
 
       def compose(other)
         result = dup
-        other.each { |k, v| self[k] = apply(v) }
+        other.each { |k, v| result[k] = apply(v) }
         result
       end
     end
@@ -592,7 +601,7 @@ module VRE
     module_function :free_vars, :collect_free_vars
 
     def substitute(node, var_name, replacement)
-      Substitution[node.name => replacement].apply(node)
+      Substitution[var_name => replacement].apply(node)
     end
 
     module_function :substitute

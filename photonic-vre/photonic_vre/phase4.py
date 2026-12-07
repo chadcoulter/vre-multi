@@ -1,4 +1,4 @@
-"""Native Phase 4 session and JSON-lines CLI. See PHASE4.md."""
+"""Native VRE session and JSON-lines CLI. See docs/runtime.md in the repository."""
 from __future__ import annotations
 
 from collections import OrderedDict, deque

@@ -1,6 +1,6 @@
-# Phase 5: Proof-carrying operations
+# Proof-carrying operations (proposal)
 
-**Status: design proposal.** Phase 5 builds on the [gated turn runtime](../PHASE4.md). It proposes a way to translate an ordinary-language request into a formal obligation, find or generate an operator, and explain why that operator is fit for this use. There is no Phase 5 CLI or validator yet.
+**Status: design proposal.** Phase 5 builds on the [gated turn runtime](../docs/runtime.md). It proposes a way to translate an ordinary-language request into a formal obligation, find or generate an operator, and explain why that operator is fit for this use. There is no Phase 5 CLI or validator yet.
 
 ## Build the equation
 

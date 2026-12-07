@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"unicode/utf8"
 
 	"github.com/chadcoulter/vre-multi/core/config"
 	"github.com/chadcoulter/vre-multi/core/provider"
@@ -68,6 +69,8 @@ func run(ctx context.Context, args []string, input io.Reader, output, diagnostic
 		}
 		if oversized || len(line) > 8192 {
 			record = map[string]string{"route": "block", "reason": "input_limit"}
+		} else if !utf8.Valid(line) {
+			record = runtime.Result{Route: "block", Reason: "invalid_encoding"}
 		} else {
 			// Turn supplies a safe route and reason even on adapter errors.
 			res, _ := rt.Turn(ctx, string(line), *tool)

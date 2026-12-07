@@ -19,7 +19,7 @@ pub enum NodeType {
     Literal,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub enum ConnectiveType {
     Not,
     And,
@@ -28,13 +28,13 @@ pub enum ConnectiveType {
     Iff,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub enum QuantifierType {
     Forall,
     Exists,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub enum ASTNode {
     Proposition { name: String, args: Vec<ASTNode> },
     Variable { name: String },
@@ -45,13 +45,18 @@ pub enum ASTNode {
     Literal { value: LiteralValue },
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub enum LiteralValue {
     Bool(bool),
     Int(i64),
-    Float(f64),
+    Float(#[serde(serialize_with = "serialize_float")] f64),
     String(String),
     Unit,
+}
+
+// JSON numbers cannot represent infinities or distinguish NaN payloads.
+fn serialize_float<S: serde::Serializer>(n: &f64, s: S) -> Result<S::Ok, S::Error> {
+    s.serialize_u64(if *n == 0.0 { 0 } else { n.to_bits() })
 }
 
 impl fmt::Display for ASTNode {
@@ -590,6 +595,14 @@ impl Substitution {
             ASTNode::Quantifier { quant_type, var, body } => {
                 let mut new_subst = self.0.clone();
                 new_subst.remove(var);
+                let used = free_vars(body);
+                let incoming: HashSet<String> = new_subst.iter().filter(|(k,_)| used.contains(k)).flat_map(|(_,v)| free_vars(v)).collect();
+                if incoming.contains(var) {
+                    let mut fresh = format!("{}_", var);
+                    while used.contains(&fresh) || incoming.contains(&fresh) || new_subst.contains_key(&fresh) { fresh.push('_'); }
+                    let renamed = rename(body, var, &fresh);
+                    return ASTNode::Quantifier { quant_type:quant_type.clone(), var:fresh, body:Box::new(Substitution(new_subst).apply(&renamed)) };
+                }
                 ASTNode::Quantifier {
                     quant_type: quant_type.clone(),
                     var: var.clone(),
@@ -630,7 +643,7 @@ fn collect_free_vars(node: &ASTNode, bound: &mut HashSet<String>, vars: &mut Vec
             }
         }
         ASTNode::Proposition { args, .. } | ASTNode::Function { args, .. } => {
-            for arg in args { collect_free_vars(arg, &mut HashSet::new(), vars); }
+            for arg in args { collect_free_vars(arg, bound, vars); }
         }
         ASTNode::Connective { left, right, .. } => {
             if let Some(l) = left { collect_free_vars(l, bound, vars); }

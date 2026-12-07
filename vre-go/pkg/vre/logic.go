@@ -14,7 +14,7 @@ func Negate(node ASTNode) ASTNode {
 			// ¬(P ∧ Q) = ¬P ∨ ¬Q
 			if inner, ok := n.Right.(*Connective); ok && inner.Op == ConnectiveAnd {
 				return &Connective{
-					Op: ConnectiveOr,
+					Op:    ConnectiveOr,
 					Left:  &Connective{Op: ConnectiveNot, Right: inner.Left},
 					Right: &Connective{Op: ConnectiveNot, Right: inner.Right},
 				}
@@ -22,7 +22,7 @@ func Negate(node ASTNode) ASTNode {
 			// ¬(P ∨ Q) = ¬P ∧ ¬Q
 			if inner, ok := n.Right.(*Connective); ok && inner.Op == ConnectiveOr {
 				return &Connective{
-					Op: ConnectiveAnd,
+					Op:    ConnectiveAnd,
 					Left:  &Connective{Op: ConnectiveNot, Right: inner.Left},
 					Right: &Connective{Op: ConnectiveNot, Right: inner.Right},
 				}
@@ -30,7 +30,7 @@ func Negate(node ASTNode) ASTNode {
 			// ¬(P → Q) = P ∧ ¬Q
 			if inner, ok := n.Right.(*Connective); ok && inner.Op == ConnectiveImplies {
 				return &Connective{
-					Op: ConnectiveAnd,
+					Op:    ConnectiveAnd,
 					Left:  inner.Left,
 					Right: &Connective{Op: ConnectiveNot, Right: inner.Right},
 				}
@@ -40,12 +40,12 @@ func Negate(node ASTNode) ASTNode {
 				return &Connective{
 					Op: ConnectiveOr,
 					Left: &Connective{
-						Op: ConnectiveAnd,
+						Op:    ConnectiveAnd,
 						Left:  inner.Left,
 						Right: &Connective{Op: ConnectiveNot, Right: inner.Right},
 					},
 					Right: &Connective{
-						Op: ConnectiveAnd,
+						Op:    ConnectiveAnd,
 						Left:  &Connective{Op: ConnectiveNot, Right: inner.Left},
 						Right: inner.Right,
 					},
@@ -178,23 +178,12 @@ func Simplify(node ASTNode) ASTNode {
 			}
 
 		case ConnectiveNot:
-			return Negate(Simplify(n.Right))
+			return Negate(&Connective{Op: ConnectiveNot, Right: Simplify(n.Right)})
 		}
 		return node
 
-	case *Quantifier:
-		return &Quantifier{
-			QuantType: n.QuantType,
-			Var:       n.Var,
-			Body:      Simplify(n.Body),
-		}
-
-	case *Conditional:
-		return &Conditional{
-			Condition:  Simplify(n.Condition),
-			ThenBranch: Simplify(n.ThenBranch),
-			ElseBranch: Simplify(n.ElseBranch),
-		}
+	case *Quantifier, *Conditional, *Function, *Proposition:
+		return mapChildren(node, Simplify)
 
 	default:
 		return node
@@ -214,7 +203,7 @@ func equal(a, b ASTNode) bool {
 	if a == nil || b == nil {
 		return false
 	}
-	return a.String() == b.String()
+	return structuralKey(a) == structuralKey(b)
 }
 
 func isLiteralTrue(node ASTNode) bool {
@@ -244,15 +233,15 @@ func Distribute(node ASTNode) ASTNode {
 			// A ∧ (B ∨ C) = (A ∧ B) ∨ (A ∧ C)
 			if or, ok := n.Right.(*Connective); ok && or.Op == ConnectiveOr {
 				return &Connective{
-					Op: ConnectiveOr,
-					Left: &Connective{Op: ConnectiveAnd, Left: n.Left, Right: or.Left},
+					Op:    ConnectiveOr,
+					Left:  &Connective{Op: ConnectiveAnd, Left: n.Left, Right: or.Left},
 					Right: &Connective{Op: ConnectiveAnd, Left: n.Left, Right: or.Right},
 				}
 			}
 			if or, ok := n.Left.(*Connective); ok && or.Op == ConnectiveOr {
 				return &Connective{
-					Op: ConnectiveOr,
-					Left: &Connective{Op: ConnectiveAnd, Left: or.Left, Right: n.Right},
+					Op:    ConnectiveOr,
+					Left:  &Connective{Op: ConnectiveAnd, Left: or.Left, Right: n.Right},
 					Right: &Connective{Op: ConnectiveAnd, Left: or.Right, Right: n.Right},
 				}
 			}
@@ -303,15 +292,15 @@ func distributeOrOverAnd(node ASTNode) ASTNode {
 			// A ∨ (B ∧ C) = (A ∨ B) ∧ (A ∨ C)
 			if and, ok := n.Right.(*Connective); ok && and.Op == ConnectiveAnd {
 				return &Connective{
-					Op: ConnectiveAnd,
-					Left: &Connective{Op: ConnectiveOr, Left: n.Left, Right: and.Left},
+					Op:    ConnectiveAnd,
+					Left:  &Connective{Op: ConnectiveOr, Left: n.Left, Right: and.Left},
 					Right: &Connective{Op: ConnectiveOr, Left: n.Left, Right: and.Right},
 				}
 			}
 			if and, ok := n.Left.(*Connective); ok && and.Op == ConnectiveAnd {
 				return &Connective{
-					Op: ConnectiveAnd,
-					Left: &Connective{Op: ConnectiveOr, Left: and.Left, Right: n.Right},
+					Op:    ConnectiveAnd,
+					Left:  &Connective{Op: ConnectiveOr, Left: and.Left, Right: n.Right},
 					Right: &Connective{Op: ConnectiveOr, Left: and.Right, Right: n.Right},
 				}
 			}

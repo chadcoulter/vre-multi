@@ -1,0 +1,275 @@
+{
+  "version": "1.0",
+  "description": "VRE Gematria Tokenization Test Vectors - Language Agnostic",
+  "gematria_mapping": {
+    "a": 1,
+    "b": 2,
+    "c": 3,
+    "d": 4,
+    "e": 5,
+    "f": 6,
+    "g": 7,
+    "h": 8,
+    "i": 9,
+    "j": 10,
+    "k": 20,
+    "l": 30,
+    "m": 40,
+    "n": 50,
+    "o": 60,
+    "p": 70,
+    "q": 80,
+    "r": 90,
+    "s": 100,
+    "t": 200,
+    "u": 21,
+    "v": 22,
+    "w": 23,
+    "x": 24,
+    "y": 25,
+    "z": 26,
+    " ": 0,
+    "\n": 0,
+    "\t": 0
+  },
+  "mod3_axes": {
+    "0": "Stasis",
+    "1": "Flux",
+    "2": "Synthesis"
+  },
+  "test_vectors": [
+    {
+      "name": "empty",
+      "input": "",
+      "expected": {
+        "tokens": [],
+        "count": 0,
+        "reduced_mod5": [],
+        "mod3": [],
+        "dominant_axis": 0,
+        "dominant_axis_name": "Stasis",
+        "counts": {
+          "0": 0,
+          "1": 0,
+          "2": 0
+        },
+        "cache_key": ""
+      }
+    },
+    {
+      "name": "unicode",
+      "input": "A\u03b2\ud83d\ude42Z",
+      "expected": {
+        "tokens": [
+          1,
+          0,
+          0,
+          26
+        ],
+        "count": 4,
+        "reduced_mod5": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "mod3": [
+          1,
+          0,
+          0,
+          2
+        ],
+        "dominant_axis": 0,
+        "dominant_axis_name": "Stasis",
+        "counts": {
+          "0": 2,
+          "1": 1,
+          "2": 1
+        },
+        "cache_key": "1.0.0.26"
+      }
+    },
+    {
+      "name": "combining",
+      "input": "e\u0301",
+      "expected": {
+        "tokens": [
+          5,
+          0
+        ],
+        "count": 2,
+        "reduced_mod5": [
+          0,
+          0
+        ],
+        "mod3": [
+          2,
+          0
+        ],
+        "dominant_axis": 0,
+        "dominant_axis_name": "Stasis",
+        "counts": {
+          "0": 1,
+          "1": 0,
+          "2": 1
+        },
+        "cache_key": "5.0"
+      }
+    },
+    {
+      "name": "non_ascii_case",
+      "input": "\u212a\u0130",
+      "expected": {
+        "tokens": [
+          0,
+          0
+        ],
+        "count": 2,
+        "reduced_mod5": [
+          0,
+          0
+        ],
+        "mod3": [
+          0,
+          0
+        ],
+        "dominant_axis": 0,
+        "dominant_axis_name": "Stasis",
+        "counts": {
+          "0": 2,
+          "1": 0,
+          "2": 0
+        },
+        "cache_key": "0.0"
+      }
+    },
+    {
+      "name": "nul",
+      "input": "A\u0000B",
+      "expected": {
+        "tokens": [
+          1,
+          0,
+          2
+        ],
+        "count": 3,
+        "reduced_mod5": [
+          1,
+          0,
+          2
+        ],
+        "mod3": [
+          1,
+          0,
+          2
+        ],
+        "dominant_axis": 0,
+        "dominant_axis_name": "Stasis",
+        "counts": {
+          "0": 1,
+          "1": 1,
+          "2": 1
+        },
+        "cache_key": "1.0.2"
+      }
+    },
+    {
+      "name": "whitespace",
+      "input": "\r\n\t ",
+      "expected": {
+        "tokens": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 4,
+        "reduced_mod5": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "mod3": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "dominant_axis": 0,
+        "dominant_axis_name": "Stasis",
+        "counts": {
+          "0": 4,
+          "1": 0,
+          "2": 0
+        },
+        "cache_key": "0.0.0.0"
+      }
+    },
+    {
+      "name": "prefix_boundary",
+      "input": "abcdefghijk",
+      "expected": {
+        "tokens": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          20
+        ],
+        "count": 11,
+        "reduced_mod5": [
+          1,
+          2,
+          3,
+          4,
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          0
+        ],
+        "mod3": [
+          1,
+          2,
+          0,
+          1,
+          2,
+          0,
+          1,
+          2,
+          0,
+          1,
+          2
+        ],
+        "dominant_axis": 1,
+        "dominant_axis_name": "Flux",
+        "counts": {
+          "0": 3,
+          "1": 4,
+          "2": 4
+        },
+        "cache_key": "1.2.3.4.5.6.7.8.9.10"
+      }
+    }
+  ],
+  "qminsky_params_tests": [
+    {
+      "name": "phase_estimation_n256",
+      "input": "phase estimation",
+      "n_levels": 256,
+      "expected": {
+        "k": 70,
+        "m": 8
+      }
+    }
+  ]
+}

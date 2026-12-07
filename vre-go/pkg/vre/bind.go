@@ -55,10 +55,29 @@ func (s Substitution) Apply(node ASTNode) ASTNode {
 				newSubst[k] = v
 			}
 		}
+		binder, body := n.Var, n.Body
+		used := map[string]bool{}
+		incoming := map[string]bool{}
+		for _, v := range FreeVars(body) {
+			used[v] = true
+		}
+		for k, repl := range newSubst {
+			if used[k] {
+				for _, v := range FreeVars(repl) {
+					incoming[v] = true
+				}
+			}
+		}
+		if incoming[binder] {
+			fresh := binder + "_"
+			for used[fresh] || incoming[fresh] || newSubst[fresh] != nil {
+				fresh += "_"
+			}
+			body = Substitution{binder: &Variable{Name: fresh}}.Apply(body)
+			binder = fresh
+		}
 		return &Quantifier{
-			QuantType: n.QuantType,
-			Var:       n.Var,
-			Body:      newSubst.Apply(n.Body),
+			QuantType: n.QuantType, Var: binder, Body: newSubst.Apply(body),
 		}
 
 	case *Conditional:
@@ -84,7 +103,9 @@ func (s1 Substitution) Compose(s2 Substitution) Substitution {
 		result[k] = s1.Apply(v)
 	}
 	for k, v := range s1 {
-		result[k] = v
+		if _, ok := s2[k]; !ok {
+			result[k] = v
+		}
 	}
 	return result
 }

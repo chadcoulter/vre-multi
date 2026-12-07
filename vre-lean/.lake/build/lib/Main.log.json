@@ -1,5 +1,0 @@
-{"log":
- [{"message":
-   ".> LEAN_PATH=././.lake/build/lib LD_LIBRARY_PATH=././.lake/build/lib /home/ccoulter/.elan/toolchains/leanprover--lean4---v4.8.0/bin/lean ./././validator/Main.lean -R ./././validator -o ././.lake/build/lib/Main.olean -i ././.lake/build/lib/Main.ilean -c ././.lake/build/ir/Main.c --json",
-   "level": "trace"}],
- "depHash": "14032246055636266392"}
