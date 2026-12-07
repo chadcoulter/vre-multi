@@ -8,6 +8,8 @@ pub mod semantic;
 pub mod tokenize;
 pub mod cache;
 pub mod qminsky;
+pub mod secure_cache;
+pub mod normalize;
 pub mod proactive;
 
 pub use error::{VreError, VreResult};
@@ -15,7 +17,9 @@ pub use gematria::{GematriaMap, GEMATRIA_MAP, MOD3_AXIS_NAMES};
 pub use tokenize::{tokenize, tokenize_fallback, TokenizeResult, ReducedResult};
 pub use semantic::{semantic_axis, SemanticAxis, AxisName};
 pub use cache::{cache_key, cache_key_from_tokens};
-pub use qminsky::{qminsky_params, QMinskyParams};
+pub use secure_cache::{blake2b_cache_key, blake2b_cache_key_from_text, legacy_cache_key};
+pub use qminsky::{qminsky_params, qminsky_params_full, qminsky_params_full_struct, qminsky_params_from_tokens_full, QMinskyParams, splitmix64};
+pub use normalize::normalize_input;
 pub use proactive::{proactive_tokenize, ProactiveTokenization};
 
 /// Main VRE interface for gematria operations
@@ -41,8 +45,20 @@ impl VREGematriaInterface {
         crate::cache::cache_key(text, None)
     }
 
+    pub fn blake2b_cache_key(&self, text: &str, secret: &[u8]) -> String {
+        crate::secure_cache::blake2b_cache_key_from_text(text, secret)
+    }
+
+    pub fn normalize_input(&self, text: &str) -> String {
+        crate::normalize::normalize_input(text)
+    }
+
     pub fn qminsky_params(&self, text: &str, n_levels: usize) -> crate::qminsky::QMinskyParams {
         crate::qminsky::qminsky_params(text, n_levels)
+    }
+
+    pub fn qminsky_params_full(&self, text: &str, n_levels: usize) -> crate::qminsky::QMinskyParams {
+        crate::qminsky::qminsky_params_full_struct(text, n_levels)
     }
 
     pub fn proactive_tokenize(&self, concept: &str) -> crate::proactive::ProactiveTokenization {

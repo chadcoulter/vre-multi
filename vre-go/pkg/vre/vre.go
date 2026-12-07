@@ -1,5 +1,11 @@
 package vre
 
+import (
+	"encoding/hex"
+	"golang.org/x/crypto/blake2b"
+	"golang.org/x/text/unicode/norm"
+)
+
 // GematriaMap is the English gematria mapping
 // A=1..Z=26 with k=20, l=30, m=40, n=50, o=60, p=70, q=80, r=90, s=100, t=200, u=21, v=22, w=23, x=24, y=25, z=26, space=0
 var GematriaMap = map[rune]uint32{
@@ -46,8 +52,8 @@ type SemanticAxisResult struct {
 type QMinskyParamsResult struct {
 	Text        string
 	NLevels     int
-	K           uint32 // cinc increment (tokens[0] % n_levels)
-	M           uint32 // prep state (tokens[1] % n_levels)
+	K           uint32 // cinc increment
+	M           uint32 // prep state
 	FirstTokens []uint32
 }
 
@@ -57,7 +63,9 @@ type ProactiveTokenization struct {
 	Timestamp       string // ISO 8601
 	SemanticAxis    SemanticAxisResult
 	CacheKey        string
+	HMACCacheKey    string // HMAC-BLAKE2b cache key
 	QMinskyParams   QMinskyParamsResult
+	QMinskyFull     QMinskyParamsResult // Full-token SplitMix64 version
 	Provenance      string // "FALLBACK" or "MCP"
 	TokenizeResult  TokenizeResult
 }
@@ -341,4 +349,202 @@ func BatchProactiveTokenize(concepts []string, nLevels *int) []ProactiveTokeniza
 		results[i] = ProactiveTokenizeWithOptions(c, nLevels)
 	}
 	return results
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// P0 SECURE FOUNDATION
+// ──────────────────────────────────────────────────────────────────────────────
+
+// NormalizeInput normalizes input: NFC normalization + strip control chars (keep \n, \t)
+func NormalizeInput(text string) string {
+	// NFC normalization
+	normalized := norm.NFC.String(text)
+
+	// Strip control characters except newline and tab
+	result := make([]rune, 0, len(normalized))
+	for _, ch := range normalized {
+		if ch == '\n' || ch == '\t' {
+			result = append(result, ch)
+		} else if ch >= 32 || ch == '\n' || ch == '\t' { // Keep printable + \n + \t
+			result = append(result, ch)
+		}
+	}
+	return string(result)
+}
+
+// SplitMix64 is a SplitMix64 pseudo-random number generator
+// Returns next 64-bit value in sequence
+func splitmix64(seed uint64) uint64 {
+	z := seed + 0x9e3779b97f4a7c15
+	z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9
+	z = (z ^ (z >> 27)) * 0x94d049bb133111eb
+	z = z ^ (z >> 31)
+	return z
+}
+
+// HMACCacheKey generates HMAC-BLAKE2b cache key from FULL token sequence
+func HMACCacheKey(tokens []uint32, secret []byte) (string, error) {
+	// Serialize tokens as big-endian u32
+	data := make([]byte, 0, len(tokens)*4)
+	for _, t := range tokens {
+		data = append(data, byte(t>>24), byte(t>>16), byte(t>>8), byte(t))
+	}
+
+	// HMAC-BLAKE2b
+	mac, err := blake2b.New(32, secret)
+	if err != nil {
+		return "", err
+	}
+	mac.Write(data)
+	hash := mac.Sum(nil)
+
+	return hex.EncodeToString(hash), nil
+}
+
+// HMACCacheKeyFromText generates HMAC-BLAKE2b cache key from text
+func HMACCacheKeyFromText(text string, secret []byte) (string, error) {
+	tokens := TokenizeFallback(text)
+	return HMACCacheKey(tokens, secret)
+}
+
+// ComputeQMinskyParamsFull derives Q-Minsky params using SplitMix64 over ALL tokens
+func ComputeQMinskyParamsFull(text string, nLevels int) (k, m uint32) {
+	result := Tokenize(text)
+	raw := result.Tokens
+
+	if len(raw) == 0 {
+		return 0, 1 % uint32(nLevels)
+	}
+
+	// Seed from all tokens
+	var seed uint64
+	for _, t := range raw {
+		seed += uint64(t)
+	}
+
+	// First SplitMix64 output
+	rng1 := splitmix64(seed)
+	k = uint32(rng1) % uint32(nLevels)
+
+	// Second SplitMix64 output
+	rng2 := splitmix64(seed + 1)
+	m = uint32(rng2) % uint32(nLevels)
+
+	return k, m
+}
+
+// ComputeQMinskyParamsFullStruct returns full struct with full-token Q-Minsky params
+func ComputeQMinskyParamsFullStruct(text string, nLevels int) QMinskyParamsResult {
+	result := Tokenize(text)
+	raw := result.Tokens
+	k, m := ComputeQMinskyParamsFullStructRaw(raw, nLevels)
+
+	firstTokens := raw
+	if len(firstTokens) > 5 {
+		firstTokens = firstTokens[:5]
+	}
+
+	return QMinskyParamsResult{
+		Text:        text,
+		NLevels:     nLevels,
+		K:           k,
+		M:           m,
+		FirstTokens: firstTokens,
+	}
+}
+
+// ComputeQMinskyParamsFullStructRaw computes full params from raw tokens
+func ComputeQMinskyParamsFullStructRaw(tokens []uint32, nLevels int) (k, m uint32) {
+	if len(tokens) == 0 {
+		return 0, 1 % uint32(nLevels)
+	}
+
+	// Seed from all tokens
+	var seed uint64
+	for _, t := range tokens {
+		seed += uint64(t)
+	}
+
+	// First SplitMix64 output
+	rng1 := splitmix64(seed)
+	k = uint32(rng1) % uint32(nLevels)
+
+	// Second SplitMix64 output
+	rng2 := splitmix64(seed + 1)
+	m = uint32(rng2) % uint32(nLevels)
+
+	return k, m
+}
+
+// QMinskyParamsFromTokensFull derives full Q-Minsky params from pre-computed tokens
+func QMinskyParamsFromTokensFull(tokens []uint32, nLevels int) QMinskyParamsResult {
+	k, m := ComputeQMinskyParamsFullStructRaw(tokens, nLevels)
+
+	firstTokens := tokens
+	if len(firstTokens) > 5 {
+		firstTokens = firstTokens[:5]
+	}
+
+	return QMinskyParamsResult{
+		Text:        "from_tokens",
+		NLevels:     nLevels,
+		K:           k,
+		M:           m,
+		FirstTokens: firstTokens,
+	}
+}
+
+// ProactiveTokenizeWithFull performs proactive tokenization with full P0 features
+func ProactiveTokenizeWithFull(concept string, nLevels *int, secret []byte) (ProactiveTokenization, error) {
+	nl := 256
+	if nLevels != nil {
+		nl = *nLevels
+	}
+
+	// Generate ISO 8601 timestamp
+	timestamp := "2024-01-01T00:00:00.000Z" // placeholder
+
+	// Tokenize
+	tokenizeResult := Tokenize(concept)
+
+	// Semantic axis
+	semanticAxis := ComputeSemanticAxis(concept)
+
+	// Legacy cache key
+	cacheKey := CacheKey(concept, nil)
+
+	// HMAC cache key
+	hmacKey, err := HMACCacheKeyFromText(concept, secret)
+	if err != nil {
+		return ProactiveTokenization{}, err
+	}
+
+	// Legacy Q-Minsky params
+	qminskyParams := ComputeQMinskyParams(concept, nl)
+
+	// Full Q-Minsky params
+	k, m := ComputeQMinskyParamsFullStructRaw(tokenizeResult.Tokens, nl)
+	firstTokens := tokenizeResult.Tokens
+	if len(firstTokens) > 5 {
+		firstTokens = firstTokens[:5]
+	}
+	qminskyFull := QMinskyParamsResult{
+		Text:        concept,
+		NLevels:     nl,
+		K:           k,
+		M:           m,
+		FirstTokens: firstTokens,
+	}
+
+	return ProactiveTokenization{
+		Concept:         concept,
+		Timestamp:       timestamp,
+		SemanticAxis:    semanticAxis,
+		CacheKey:        cacheKey,
+		HMACCacheKey:    hmacKey,
+		QMinskyParams:   qminskyParams,
+		QMinskyFull:     qminskyFull,
+		Provenance:      "FALLBACK",
+		TokenizeResult:  tokenizeResult,
+	}, nil
 }

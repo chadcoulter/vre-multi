@@ -15,6 +15,9 @@ Mod-3 Semantic Axes:
 
 import json
 import math
+import hashlib
+import hmac
+import unicodedata
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Any, Tuple
 from datetime import datetime
@@ -46,7 +49,75 @@ MOD3_AXIS_NAMES = {
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# VRE GEMATRIA INTERFACE
+# P0 SECURE FOUNDATION
+# ──────────────────────────────────────────────────────────────────────────────
+
+def normalize_input(text: str) -> str:
+    """
+    Normalize input: NFC normalization + strip control chars (keep \\n, \\t).
+    """
+    # NFC normalization
+    normalized = unicodedata.normalize('NFC', text)
+    # Strip control characters except newline and tab
+    result = []
+    for ch in normalized:
+        if ch == '\n' or ch == '\t':
+            result.append(ch)
+        elif not unicodedata.category(ch).startswith('C'):  # Not a control char
+            result.append(ch)
+    return ''.join(result)
+
+
+def splitmix64(seed: int) -> int:
+    """
+    SplitMix64 pseudo-random number generator.
+    Returns next 64-bit value in sequence.
+    """
+    z = (seed + 0x9e3779b97f4a7c15) & 0xFFFFFFFFFFFFFFFF
+    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9 & 0xFFFFFFFFFFFFFFFF
+    z = (z ^ (z >> 27)) * 0x94d049bb133111eb & 0xFFFFFFFFFFFFFFFF
+    z = z ^ (z >> 31)
+    return z
+
+
+def hmac_cache_key(tokens: List[int], secret: bytes) -> str:
+    """
+    Generate HMAC-BLAKE2b cache key from FULL token sequence.
+    Returns hex-encoded HMAC.
+    """
+    # Serialize tokens as big-endian u32
+    data = b''.join(t.to_bytes(4, 'big') for t in tokens)
+    # HMAC-BLAKE2b
+    mac = hmac.new(secret, data, hashlib.blake2b)
+    return mac.hexdigest()
+
+
+def qminsky_params_full(tokens: List[int], n_levels: int = 256) -> Tuple[int, int]:
+    """
+    Q-Minsky parameters using SplitMix64 over ALL tokens (not just first 2).
+    k = first 32 bits of splitmix64(seed) % n_levels
+    m = second 32 bits of splitmix64(seed) % n_levels
+    where seed = sum of all tokens
+    """
+    if not tokens:
+        return 0, 1 % n_levels
+    
+    # Seed from all tokens
+    seed = sum(tokens) & 0xFFFFFFFFFFFFFFFF
+    
+    # First SplitMix64 output
+    rng1 = splitmix64(seed)
+    k = rng1 % n_levels
+    
+    # Second SplitMix64 output
+    rng2 = splitmix64(seed + 1)
+    m = rng2 % n_levels
+    
+    return k, m
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# ENGLISH GEMATRIA MAPPING (Ground Truth)
 # ──────────────────────────────────────────────────────────────────────────────
 
 class VREGematriaInterface:
@@ -192,6 +263,37 @@ class VREGematriaInterface:
             "first_tokens": raw[:5]
         }
 
+    def qminsky_params_full(self, text: str, n_levels: int = 256) -> Dict:
+        """
+        Q-Minsky parameters using SplitMix64 over ALL tokens (not just first 2).
+        k = first 32 bits of splitmix64(seed) % n_levels
+        m = second 32 bits of splitmix64(seed) % n_levels
+        where seed = sum of all tokens
+        """
+        token_result = self.tokenize(text)
+        raw = token_result["tokens"]
+        k, m = qminsky_params_full(raw, n_levels)
+        return {
+            "text": text,
+            "n_levels": n_levels,
+            "k": k,
+            "m": m,
+            "first_tokens": raw[:5]
+        }
+
+    def normalize_input(self, text: str) -> str:
+        """
+        Normalize input: NFC normalization + strip control chars (keep \\n, \\t).
+        """
+        return normalize_input(text)
+
+    def hmac_cache_key(self, text: str, secret: bytes) -> str:
+        """
+        Generate HMAC-BLAKE2b cache key from FULL token sequence.
+        """
+        token_result = self.tokenize(text)
+        return hmac_cache_key(token_result["tokens"], secret)
+
     def proactive_tokenize(self, concept: str) -> Dict:
         """
         Proactive reasoning tokenization (required at each reasoning step).
@@ -301,4 +403,8 @@ __all__ = [
     "mod3_axis", 
     "dominant_axis",
     "cache_key_from_tokens",
+    "normalize_input",
+    "hmac_cache_key",
+    "qminsky_params_full",
+    "splitmix64",
 ]

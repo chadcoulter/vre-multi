@@ -4,6 +4,9 @@
 # VRE (Verification & Reasoning Engine) - Ruby Implementation
 # Gematria tokenization and semantic analysis for quantum computing
 
+require 'openssl'
+require 'unicode_normalize'
+
 module VRE
   # English gematria mapping
   # A=1..Z=26 with k=20, l=30, m=40, n=50, o=60, p=70, q=80, r=90, s=100, t=200, u=21, v=22, w=23, x=24, y=25, z=26, space=0
@@ -43,7 +46,8 @@ module VRE
   # Proactive tokenization result
   ProactiveTokenization = Struct.new(
     :concept, :timestamp, :semantic_axis, :cache_key,
-    :qminsky_params, :provenance, :tokenize_result,
+    :hmac_cache_key, :qminsky_params, :qminsky_full,
+    :provenance, :tokenize_result,
     keyword_init: true
   )
 
@@ -220,5 +224,169 @@ module VRE
   # Batch proactive tokenization
   def batch_proactive_tokenize(concepts, n_levels = nil)
     concepts.map { |c| proactive_tokenize_with_options(c, n_levels) }
+  end
+
+  # ──────────────────────────────────────────────────────────────────────────────
+  # P0 SECURE FOUNDATION
+  # ──────────────────────────────────────────────────────────────────────────────
+
+  # Normalize input: NFC normalization + strip control chars (keep \n, \t)
+  def normalize_input(text)
+    # NFC normalization
+    normalized = text.unicode_normalize(:nfc)
+    
+    # Strip control characters except newline and tab
+    result = []
+    normalized.each_char do |ch|
+      if ch == "\n" || ch == "\t"
+        result << ch
+      elsif ch.ord >= 32 || ch == "\n" || ch == "\t"  # Keep printable + \n + \t
+        result << ch
+      end
+    end
+    result.join
+  end
+
+  # SplitMix64 pseudo-random number generator
+  # Returns next 64-bit value in sequence
+  def splitmix64(seed)
+    z = (seed + 0x9e3779b97f4a7c15) & 0xFFFFFFFFFFFFFFFF
+    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9 & 0xFFFFFFFFFFFFFFFF
+    z = (z ^ (z >> 27)) * 0x94d049bb133111eb & 0xFFFFFFFFFFFFFFFF
+    z = z ^ (z >> 31)
+    z & 0xFFFFFFFFFFFFFFFF
+  end
+
+  # HMAC-BLAKE2b cache key from FULL token sequence
+  def hmac_cache_key(tokens, secret)
+    # Serialize tokens as big-endian u32
+    data = tokens.map { |t| [t].pack('N') }.join
+    
+    # HMAC-BLAKE2b
+    mac = OpenSSL::HMAC.digest('BLAKE2b512', secret, data)
+    mac.unpack1('H*')
+  end
+
+  # HMAC cache key from text
+  def hmac_cache_key_from_text(text, secret)
+    tokens = tokenize_fallback(text)
+    hmac_cache_key(tokens, secret)
+  end
+
+  # Q-Minsky params using SplitMix64 over ALL tokens
+  def qminsky_params_full(text, n_levels = 256)
+    result = tokenize(text)
+    raw = result.tokens
+    
+    if raw.empty?
+      return [0, 1 % n_levels]
+    end
+    
+    # Seed from all tokens
+    seed = raw.sum & 0xFFFFFFFFFFFFFFFF
+    
+    # First SplitMix64 output
+    rng1 = splitmix64(seed)
+    k = rng1 % n_levels
+    
+    # Second SplitMix64 output
+    rng2 = splitmix64((seed + 1) & 0xFFFFFFFFFFFFFFFF)
+    m = rng2 % n_levels
+    
+    [k, m]
+  end
+
+  # Q-Minsky params full struct
+  def qminsky_params_full_struct(text, n_levels = 256)
+    result = tokenize(text)
+    raw = result.tokens
+    k, m = qminsky_params_full_raw(raw, n_levels)
+    
+    QMinskyParamsResult.new(
+      text: text,
+      n_levels: n_levels,
+      k: k,
+      m: m,
+      first_tokens: raw.first(5)
+    )
+  end
+
+  # Q-Minsky params from raw tokens (full sequence)
+  def qminsky_params_full_raw(tokens, n_levels = 256)
+    if tokens.empty?
+      return [0, 1 % n_levels]
+    end
+    
+    # Seed from all tokens
+    seed = tokens.sum & 0xFFFFFFFFFFFFFFFF
+    
+    # First SplitMix64 output
+    rng1 = splitmix64(seed)
+    k = rng1 % n_levels
+    
+    # Second SplitMix64 output
+    rng2 = splitmix64((seed + 1) & 0xFFFFFFFFFFFFFFFF)
+    m = rng2 % n_levels
+    
+    [k, m]
+  end
+
+  # Q-Minsky params from tokens (full sequence)
+  def qminsky_params_from_tokens_full(tokens, n_levels = 256)
+    k, m = qminsky_params_full_raw(tokens, n_levels)
+    
+    QMinskyParamsResult.new(
+      text: 'from_tokens',
+      n_levels: n_levels,
+      k: k,
+      m: m,
+      first_tokens: tokens.first(5)
+    )
+  end
+
+  # Proactive tokenization with full P0 features
+  def proactive_tokenize_with_full(concept, n_levels = nil, secret = nil)
+    nl = n_levels || 256
+    secret ||= "default-secret-change-in-production".b
+    
+    # Generate ISO 8601 timestamp
+    timestamp = Time.now.utc.iso8601(3)
+    
+    # Tokenize
+    tokenize_result = tokenize(concept)
+    
+    # Semantic axis
+    semantic_axis_result = semantic_axis(concept)
+    
+    # Legacy cache key
+    cache_key_result = cache_key(concept)
+    
+    # HMAC cache key
+    hmac_key = hmac_cache_key_from_text(concept, secret)
+    
+    # Legacy Q-Minsky params
+    qminsky_params_result = qminsky_params(concept, nl)
+    
+    # Full Q-Minsky params
+    k, m = qminsky_params_full_raw(tokenize_result.tokens, nl)
+    qminsky_full = QMinskyParamsResult.new(
+      text: concept,
+      n_levels: nl,
+      k: k,
+      m: m,
+      first_tokens: tokenize_result.tokens.first(5)
+    )
+    
+    ProactiveTokenization.new(
+      concept: concept,
+      timestamp: timestamp,
+      semantic_axis: semantic_axis_result,
+      cache_key: cache_key_result,
+      hmac_cache_key: hmac_key,
+      qminsky_params: qminsky_params_result,
+      qminsky_full: qminsky_full,
+      provenance: 'FALLBACK',
+      tokenize_result: tokenize_result
+    )
   end
 end
