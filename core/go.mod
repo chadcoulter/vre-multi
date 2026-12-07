@@ -1,7 +1,13 @@
-module github.com/chadcoulter/hermes-rewrite/core
+module github.com/chadcoulter/vre-multi/core
 
 go 1.23.0
 
-// cgo links to ../vre/target/release/libvre.so
-// CGO_LDFLAGS=-L../vre/target/release -lvre
-// CGO_CFLAGS=-I../vre/include
+require vre-go v0.0.0
+
+require (
+	golang.org/x/crypto v0.17.0 // indirect
+	golang.org/x/sys v0.15.0 // indirect
+	golang.org/x/text v0.14.0 // indirect
+)
+
+replace vre-go => ../vre-go

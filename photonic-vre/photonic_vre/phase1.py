@@ -439,8 +439,9 @@ def negate(node: ASTNode) -> ASTNode:
                 inner.var,
                 Connective(ConnectiveType.NOT, None, inner.body)
             )
-        
-        return Connective(ConnectiveType.NOT, None, node)
+
+        # Already in negation normal form (negation on atom)
+        return node
     
     return Connective(ConnectiveType.NOT, None, node)
 

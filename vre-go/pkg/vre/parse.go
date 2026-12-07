@@ -38,39 +38,42 @@ func (p *Parser) peek() uint32 {
 // Parse parses the text into an AST using the original text for structure
 // and gematria tokens for semantic values
 func (p *Parser) Parse() (ASTNode, error) {
-	if len(p.text) == 0 {
-		return &Literal{Value: ""}, nil
-	}
-	
-	// For now, simple parsing: split text by spaces and treat each word as a proposition
-	// This is a simplified parser - a real implementation would be more sophisticated
-	words := splitWords(p.text)
+	words, _ := scanWords(p.text, nil)
+	return wordsToAST(words), nil
+}
+
+func wordsToAST(words []string) ASTNode {
 	if len(words) == 0 {
-		return &Literal{Value: ""}, nil
+		return &Literal{Value: ""}
 	}
 	if len(words) == 1 {
-		return &Proposition{Name: words[0]}, nil
+		return &Proposition{Name: words[0]}
 	}
-	
+
 	// Multiple words - create conjunction
 	props := make([]ASTNode, len(words))
 	for i, w := range words {
 		props[i] = &Proposition{Name: w}
 	}
-	
+
 	result := props[0]
 	for i := 1; i < len(props); i++ {
 		result = &Connective{Op: ConnectiveAnd, Left: result, Right: props[i]}
 	}
-	return result, nil
+	return result
 }
 
-// splitWords splits text into words (simple space-based split)
-func splitWords(text string) []string {
+// scanWords consumes one rune per tokenizer position, including separators.
+func scanWords(text string, consume func(rune) error) ([]string, error) {
 	// Simple split by spaces
 	var words []string
 	current := ""
 	for _, ch := range text {
+		if consume != nil {
+			if err := consume(ch); err != nil {
+				return nil, err
+			}
+		}
 		if ch == ' ' || ch == '	' || ch == '\n' {
 			if current != "" {
 				words = append(words, current)
@@ -83,7 +86,7 @@ func splitWords(text string) []string {
 	if current != "" {
 		words = append(words, current)
 	}
-	return words
+	return words, nil
 }
 
 // parseExpression parses an expression (handles precedence)

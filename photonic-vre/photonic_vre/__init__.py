@@ -394,7 +394,14 @@ def cache_key_from_tokens(tokens: List[int], prefix_length: int = 10) -> str:
 # EXPORTS
 # ──────────────────────────────────────────────────────────────────────────────
 
+from .phase3 import (Confidence, GateContext, GateResult, Inspection, ParseCoverage,
+                     Route, SafetyClassifier, SafetyVerdict, inspect_formula,
+                     parse_with_coverage, proactive_tokenize_gated)
+
 __all__ = [
+    "Confidence", "GateContext", "GateResult", "Inspection", "ParseCoverage",
+    "Route", "SafetyClassifier", "SafetyVerdict", "inspect_formula",
+    "parse_with_coverage", "proactive_tokenize_gated",
     "VREGematriaInterface",
     "GEMATRIA_MAP",
     "MOD3_AXIS_NAMES",

@@ -5,7 +5,8 @@
 # Gematria tokenization and semantic analysis for quantum computing
 
 require 'openssl'
-require 'unicode_normalize'
+require 'time'
+require 'unicode_normalize/normalize'
 
 module VRE
   # English gematria mapping
@@ -55,7 +56,7 @@ module VRE
 
   # Get gematria value for a character (case-insensitive)
   def gematria_value(ch)
-    GEMATRIA_MAP[ch.downcase] || 0
+    GEMATRIA_MAP[ch.downcase(:ascii)] || 0
   end
 
   # Tokenize text using English gematria mapping
@@ -390,3 +391,5 @@ module VRE
     )
   end
 end
+
+require_relative 'vre/phase3'

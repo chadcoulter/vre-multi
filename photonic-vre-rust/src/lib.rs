@@ -11,6 +11,11 @@ pub mod qminsky;
 pub mod secure_cache;
 pub mod normalize;
 pub mod proactive;
+pub mod phase1;
+pub mod normalize_ast;
+pub mod phase3;
+pub mod phase4;
+pub use phase3::{proactive_tokenize_gated, GateContext, GateResult, SafetyClassifier, SafetyVerdict, Route, Confidence};
 
 pub use error::{VreError, VreResult};
 pub use gematria::{GematriaMap, GEMATRIA_MAP, MOD3_AXIS_NAMES};
@@ -140,15 +145,16 @@ pub mod mcp {
     }
 }
 
-/// Re-export commonly used types
-pub mod prelude {
-    pub use crate::{
-        VreError, VreResult,
-        GematriaMap, GEMATRIA_MAP, MOD3_AXIS_NAMES,
-        tokenize, tokenize_fallback, TokenizeResult, ReducedResult,
-        semantic_axis, SemanticAxis, AxisName,
-        cache_key, cache_key_from_tokens,
-        qminsky_params, QMinskyParams,
-        proactive_tokenize, ProactiveTokenization,
-    };
-}
+pub use phase1::{
+    ASTNode, LiteralValue, NodeType, ConnectiveType, QuantifierType,
+    Environment, Evaluator, EvalError,
+    Parser, negate, simplify, to_nnf, equal,
+    Substitution, alpha_equiv, free_vars, substitute, rename, beta_reduce,
+};
+
+pub use normalize_ast::{
+    canonicalize, push_negations_inward, flatten_associative,
+    sort_commutative, alpha_normalize, equivalent,
+    semantic_cache_key, commutative_equiv, demorgan_equiv,
+    associative_equiv, alpha_equiv_equiv,
+};
