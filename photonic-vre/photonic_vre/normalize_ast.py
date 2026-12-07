@@ -1,231 +1,153 @@
-#!/usr/bin/env python3
-# frozen_string_literal: true
-
-# Phase 2: Semantic Equivalence - Canonicalization for Python VRE
-
-from __future__ import annotations
-from dataclasses import dataclass
-from typing import List, Dict, Any, Optional, Set
-from copy import deepcopy
+"""Phase 2: canonical ASTs and structural cache identity."""
+import hashlib
+import hmac
+import json
 
 from .phase1 import (
-    ASTNode, Proposition, Variable, Function, Connective, Quantifier, Conditional, Literal,
-    NodeType, ConnectiveType, QuantifierType,
-    negate, simplify, to_bool, Substitution, alpha_equiv, free_vars
+    ASTNode, Proposition, Variable, Function, Connective, Quantifier, Conditional,
+    Literal, ConnectiveType as Op, negate, to_bool,
 )
 
 
-def canonicalize(node: ASTNode) -> ASTNode:
-    """Apply all canonicalization rules to produce a canonical form"""
-    # 1. Push negations inward (to NNF) if needed
-    node = push_negations_inward(node)
-
-    # 2. Flatten nested associative connectives (AND/OR)
-    node = flatten_associative(node)
-
-    # 3. Sort commutative connectives (AND/OR) for deterministic ordering
-    node = sort_commutative(node)
-
-    # 4. Apply alpha-equivalence normalization (rename bound vars)
-    node = alpha_normalize(node)
-
-    # 5. Simplify
-    node = simplify(node)
-
-    return node
-
-
-def push_negations_inward(node: ASTNode) -> ASTNode:
-    """Push negations inward (to NNF) without adding negations"""
-    if isinstance(node, Connective):
-        if node.op == ConnectiveType.NOT:
-            # This is a negation - apply De Morgan
-            return negate(node)
-        # Recursively process children
-        new_left = push_negations_inward(node.left) if node.left else None
-        new_right = push_negations_inward(node.right) if node.right else None
-        return Connective(node.op, new_left, new_right)
-
-    if isinstance(node, Quantifier):
-        return Quantifier(node.quant_type, node.var, push_negations_inward(node.body))
-
-    if isinstance(node, Conditional):
-        return Conditional(
-            push_negations_inward(node.condition),
-            push_negations_inward(node.then_branch),
-            push_negations_inward(node.else_branch)
-        )
-
+def _children(node, visit):
     if isinstance(node, (Proposition, Function)):
-        new_args = [push_negations_inward(arg) for arg in node.args]
-        if isinstance(node, Proposition):
-            return Proposition(node.name, new_args)
-        return Function(node.name, new_args)
-
-    return node
-
-
-def flatten_associative(node: ASTNode) -> ASTNode:
-    """Flatten nested AND/OR connectives: (A ∧ B) ∧ C → A ∧ B ∧ C"""
+        return type(node)(node.name, [visit(arg) for arg in node.args])
     if isinstance(node, Connective):
-        if node.op in (ConnectiveType.AND, ConnectiveType.OR):
-            operands = collect_operands(node, node.op)
-            # Recursively flatten each operand
-            flattened = [flatten_associative(op) for op in operands]
-            # Rebuild as right-associative tree
-            return build_tree(flattened, node.op)
-
-        # Recursively process children
-        new_left = flatten_associative(node.left) if node.left else None
-        new_right = flatten_associative(node.right) if node.right else None
-        return Connective(node.op, new_left, new_right)
-
+        return Connective(node.op, visit(node.left) if node.left else None,
+                          visit(node.right) if node.right else None)
     if isinstance(node, Quantifier):
-        return Quantifier(node.quant_type, node.var, flatten_associative(node.body))
-
+        return Quantifier(node.quant_type, node.var, visit(node.body))
     if isinstance(node, Conditional):
-        return Conditional(
-            flatten_associative(node.condition),
-            flatten_associative(node.then_branch),
-            flatten_associative(node.else_branch)
-        )
-
-    if isinstance(node, (Proposition, Function)):
-        new_args = [flatten_associative(arg) for arg in node.args]
-        if isinstance(node, Proposition):
-            return Proposition(node.name, new_args)
-        return Function(node.name, new_args)
-
+        return Conditional(visit(node.condition), visit(node.then_branch), visit(node.else_branch))
     return node
 
 
-def collect_operands(node: Optional[ASTNode], op: ConnectiveType) -> List[ASTNode]:
-    """Recursively collect all operands of the same connective type"""
-    result = []
+def _structure(node):
     if node is None:
-        return result
-    if isinstance(node, Connective) and node.op == op:
-        result.extend(collect_operands(node.left, op))
-        result.extend(collect_operands(node.right, op))
-    else:
-        result.append(node)
-    return result
-
-
-def build_tree(operands: List[ASTNode], op: ConnectiveType) -> ASTNode:
-    """Build a right-associative tree from operands"""
-    if not operands:
-        return Literal(True)  # Identity for AND
-    if len(operands) == 1:
-        return operands[0]
-    # Right-associative: A ∧ (B ∧ C)
-    return Connective(op, operands[0], build_tree(operands[1:], op))
-
-
-def sort_commutative(node: ASTNode) -> ASTNode:
-    """Sort operands of commutative connectives (AND, OR) for canonical ordering"""
-    if isinstance(node, Connective):
-        if node.op in (ConnectiveType.AND, ConnectiveType.OR):
-            operands = collect_operands(node, node.op)
-            # Sort by string representation for deterministic order
-            operands.sort(key=lambda x: str(x))
-            return build_tree(operands, node.op)
-
-        # Recursively process children
-        new_left = sort_commutative(node.left) if node.left else None
-        new_right = sort_commutative(node.right) if node.right else None
-        return Connective(node.op, new_left, new_right)
-
-    if isinstance(node, Quantifier):
-        return Quantifier(node.quant_type, node.var, sort_commutative(node.body))
-
-    if isinstance(node, Conditional):
-        return Conditional(
-            sort_commutative(node.condition),
-            sort_commutative(node.then_branch),
-            sort_commutative(node.else_branch)
-        )
-
+        return None
+    tag = node.node_type().value
     if isinstance(node, (Proposition, Function)):
-        new_args = [sort_commutative(arg) for arg in node.args]
-        if isinstance(node, Proposition):
-            return Proposition(node.name, new_args)
-        return Function(node.name, new_args)
+        return [tag, node.name, [_structure(a) for a in node.args]]
+    if isinstance(node, Variable):
+        return [tag, node.name]
+    if isinstance(node, Literal):
+        return [tag, node.value]
+    if isinstance(node, Quantifier):
+        return [tag, node.quant_type.value, node.var, _structure(node.body)]
+    if isinstance(node, Connective):
+        return [tag, node.op.value, _structure(node.left), _structure(node.right)]
+    if isinstance(node, Conditional):
+        return [tag, _structure(node.condition), _structure(node.then_branch), _structure(node.else_branch)]
+    raise TypeError(type(node))
 
-    return node
+
+def _key(node):
+    return json.dumps(_structure(node), ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
 
-def alpha_normalize(node: ASTNode) -> ASTNode:
-    """Rename bound variables to canonical names (v0, v1, v2...) for alpha-equivalence"""
-    normalizer = AlphaNormalizer()
-    return normalizer.normalize(node)
+def push_negations_inward(node):
+    if isinstance(node, Connective) and node.op == Op.NOT:
+        rewritten = negate(node)
+        if rewritten is not node:
+            return push_negations_inward(rewritten)
+        if isinstance(node.right, Literal):
+            return Literal(not to_bool(node.right.value))
+    return _children(node, push_negations_inward)
+
+
+def collect_operands(node, op):
+    if isinstance(node, Connective) and node.op == op:
+        return collect_operands(node.left, op) + collect_operands(node.right, op)
+    return [] if node is None else [node]
+
+
+def build_tree(operands, op):
+    if not operands:
+        return Literal(op == Op.AND)
+    tree = operands[-1]
+    for arg in reversed(operands[:-1]):
+        tree = Connective(op, arg, tree)
+    return tree
+
+
+def flatten_associative(node):
+    if isinstance(node, Connective) and node.op in (Op.AND, Op.OR):
+        return build_tree([flatten_associative(a) for a in collect_operands(node, node.op)], node.op)
+    return _children(node, flatten_associative)
+
+
+def sort_commutative(node):
+    if isinstance(node, Connective) and node.op in (Op.AND, Op.OR):
+        args = map(sort_commutative, collect_operands(node, node.op))
+        return build_tree(sorted(args, key=_key), node.op)
+    return _children(node, sort_commutative)
 
 
 class AlphaNormalizer:
-    def __init__(self):
-        self.var_counter = 0
-        self.var_map: Dict[str, str] = {}
+    def normalize(self, node):
+        free = set(node.variables())
 
-    def normalize(self, node: ASTNode) -> ASTNode:
-        if isinstance(node, Variable):
-            if node.name in self.var_map:
-                return Variable(self.var_map[node.name])
-            return node
+        def visit(n, env, depth):
+            if isinstance(n, Quantifier):
+                while f"v{depth}" in free:
+                    depth += 1
+                name = f"v{depth}"
+                return Quantifier(n.quant_type, name, visit(n.body, {**env, n.var: name}, depth + 1))
+            if isinstance(n, Variable):
+                return Variable(env.get(n.name, n.name))
+            return _children(n, lambda child: visit(child, env, depth))
 
-        if isinstance(node, Proposition):
-            new_args = [self.normalize(arg) for arg in node.args]
-            return Proposition(node.name, new_args)
+        return visit(node, {}, 0)
 
-        if isinstance(node, Function):
-            new_args = [self.normalize(arg) for arg in node.args]
-            return Function(node.name, new_args)
 
-        if isinstance(node, Connective):
-            return Connective(
-                node.op,
-                self.normalize(node.left) if node.left else None,
-                self.normalize(node.right) if node.right else None
-            )
+def alpha_normalize(node):
+    return AlphaNormalizer().normalize(node)
 
-        if isinstance(node, Quantifier):
-            # Assign canonical name to bound variable
-            canonical = f"v{self.var_counter}"
-            self.var_counter += 1
-            old_map = self.var_map.copy()
-            self.var_map[node.var] = canonical
 
-            body = self.normalize(node.body)
-            self.var_map = old_map
-            return Quantifier(node.quant_type, canonical, body)
-
-        if isinstance(node, Conditional):
-            return Conditional(
-                self.normalize(node.condition),
-                self.normalize(node.then_branch),
-                self.normalize(node.else_branch)
-            )
-
-        if isinstance(node, (Proposition, Function)):
-            new_args = [self.normalize(arg) for arg in node.args]
-            if isinstance(node, Proposition):
-                return Proposition(node.name, new_args)
-            return Function(node.name, new_args)
-
+def _reduce(node):
+    node = _children(node, _reduce)
+    if not isinstance(node, Connective):
         return node
+    op, a, b = node.op, node.left, node.right
+    if op in (Op.AND, Op.OR):
+        identity = op == Op.AND
+        unique = {}
+        for arg in collect_operands(node, op):
+            if isinstance(arg, Literal):
+                if to_bool(arg.value) != identity:
+                    return Literal(not identity)
+            else:
+                unique[_key(arg)] = arg
+        return build_tree([unique[k] for k in sorted(unique)], op)
+    if op == Op.IFF and _key(a) == _key(b):
+        return Literal(True)
+    if op in (Op.IMPLIES, Op.IFF):
+        if isinstance(b, Literal):
+            if not to_bool(b.value):
+                return Connective(Op.NOT, None, a)
+            return Literal(True) if op == Op.IMPLIES else a
+        if isinstance(a, Literal):
+            if to_bool(a.value):
+                return b
+            return Literal(True) if op == Op.IMPLIES else Connective(Op.NOT, None, b)
+    return node
 
 
-def equivalent(a: ASTNode, b: ASTNode) -> bool:
-    """Check if two AST nodes are semantically equivalent"""
-    return str(canonicalize(a)) == str(canonicalize(b))
+def canonicalize(node):
+    # Folding can remove a free name or introduce a new negation.
+    while True:
+        result = _reduce(alpha_normalize(push_negations_inward(node)))
+        if _key(result) == _key(node):
+            return result
+        node = result
 
 
-def semantic_cache_key(node: ASTNode, secret: bytes) -> str:
-    """Generate semantic cache key from AST node (HMAC of canonical form)"""
-    import hmac
-    import hashlib
-    canonical = canonicalize(node)
-    serialized = str(canonical)
-    return hmac.new(secret, serialized.encode(), hashlib.blake2b).hexdigest()
+def equivalent(a, b):
+    return _key(canonicalize(a)) == _key(canonicalize(b))
+
+
+def semantic_cache_key(node, secret):
+    return hmac.new(secret, _key(canonicalize(node)).encode(), hashlib.blake2b).hexdigest()
 
 
 # Convenience functions for common equivalences

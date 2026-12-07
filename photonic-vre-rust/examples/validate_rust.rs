@@ -51,7 +51,7 @@ struct QMinskyExpected {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Find test_vectors.json relative to the example
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let test_data_path = manifest_dir.join("../vre-test-suite/test_vectors.json");
+    let test_data_path = std::env::var_os("VRE_TEST_VECTORS").map(std::path::PathBuf::from).unwrap_or_else(|| manifest_dir.join("../vre-test-suite/test_vectors.json"));
     let json_content = fs::read_to_string(&test_data_path)?;
     let test_data: TestVectors = serde_json::from_str(&json_content)?;
     

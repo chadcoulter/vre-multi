@@ -13,7 +13,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "photonic-vre"))
 from photonic_vre import VREGematriaInterface
 
 def load_test_vectors():
-    with open(Path(__file__).parent / "test_vectors.json") as f:
+    import os
+    with open(os.environ.get("VRE_TEST_VECTORS", Path(__file__).parent / "test_vectors.json")) as f:
         return json.load(f)
 
 def test_tokenize(vre, test_case):

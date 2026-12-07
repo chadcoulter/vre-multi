@@ -10,32 +10,32 @@ import (
 )
 
 type TestVectors struct {
-	TestVectors []TestCase       `json:"test_vectors"`
+	TestVectors  []TestCase        `json:"test_vectors"`
 	QMinskyTests []QMinskyTestCase `json:"qminsky_params_tests"`
 }
 
 type TestCase struct {
-	Name     string        `json:"name"`
-	Input    string        `json:"input"`
+	Name     string         `json:"name"`
+	Input    string         `json:"input"`
 	Expected ExpectedOutput `json:"expected"`
 }
 
 type ExpectedOutput struct {
-	Tokens       []uint32          `json:"tokens"`
-	Count        int               `json:"count"`
-	ReducedMod5  []uint8           `json:"reduced_mod5"`
-	Mod3         []uint8           `json:"mod3"`
-	DominantAxis uint8             `json:"dominant_axis"`
-	DominantAxisName string        `json:"dominant_axis_name"`
-	Counts       map[string]int    `json:"counts"`
-	CacheKey     string            `json:"cache_key"`
+	Tokens           []uint32       `json:"tokens"`
+	Count            int            `json:"count"`
+	ReducedMod5      []uint8        `json:"reduced_mod5"`
+	Mod3             []uint8        `json:"mod3"`
+	DominantAxis     uint8          `json:"dominant_axis"`
+	DominantAxisName string         `json:"dominant_axis_name"`
+	Counts           map[string]int `json:"counts"`
+	CacheKey         string         `json:"cache_key"`
 }
 
 type QMinskyTestCase struct {
-	Name     string           `json:"name"`
-	Input    string           `json:"input"`
-	NLevels  int              `json:"n_levels"`
-	Expected QMinskyExpected  `json:"expected"`
+	Name     string          `json:"name"`
+	Input    string          `json:"input"`
+	NLevels  int             `json:"n_levels"`
+	Expected QMinskyExpected `json:"expected"`
 }
 
 type QMinskyExpected struct {
@@ -44,21 +44,11 @@ type QMinskyExpected struct {
 }
 
 func main() {
-	// Find test_vectors.json - try multiple locations
-	testDataPaths := []string{
-		filepath.Join("..", "..", "..", "vre-test-suite", "test_vectors.json"),
-		filepath.Join("..", "..", "..", "..", "vre-test-suite", "test_vectors.json"),
-		"/home/ccoulter/.hermes/cache/scratch/vre-test-suite/test_vectors.json",
+	path := os.Getenv("VRE_TEST_VECTORS")
+	if path == "" {
+		path = filepath.Join("..", "..", "..", "vre-test-suite", "test_vectors.json")
 	}
-
-	var jsonContent []byte
-	var err error
-	for _, testDataPath := range testDataPaths {
-		jsonContent, err = os.ReadFile(testDataPath)
-		if err == nil {
-			break
-		}
-	}
+	jsonContent, err := os.ReadFile(path)
 	if err != nil {
 		fmt.Printf("Error reading test vectors: %v\n", err)
 		os.Exit(1)

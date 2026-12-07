@@ -177,8 +177,7 @@ class VREGematriaInterface:
         """English gematria fallback (A=1..Z=26 with k=20,l=30,m=40,n=50,o=60,p=70,q=80,r=90,s=100,t=200,u=21,v=22,w=23,x=24,y=25,z=26)"""
         tokens = []
         reduced = []
-        for ch in text.lower():
-            val = GEMATRIA_MAP.get(ch, 0)
+        for val in tokenize_fallback(text):
             tokens.append(val)
             reduced.append(val % 5)  # base-6 mod-5 buckets
         return {"tokens": tokens, "reduced": reduced, "count": len(tokens)}
@@ -222,7 +221,7 @@ class VREGematriaInterface:
 
         counts = Counter(mod3)
         if counts:
-            dominant = max(counts, key=counts.get)
+            dominant = max(counts, key=lambda axis: (counts[axis], -axis))
         else:
             dominant = 0
 
@@ -370,7 +369,7 @@ class SemanticAnalysis:
 
 def tokenize_fallback(text: str) -> List[int]:
     """Quick standalone fallback tokenization."""
-    return [GEMATRIA_MAP.get(ch, 0) for ch in text.lower()]
+    return [GEMATRIA_MAP.get(ch.lower(), 0) if ch.isascii() else 0 for ch in text]
 
 def mod3_axis(tokens: List[int]) -> List[int]:
     """Compute mod-3 axis for token list."""
@@ -381,7 +380,7 @@ def dominant_axis(tokens: List[int]) -> Tuple[int, str]:
     mod3 = [t % 3 for t in tokens]
     counts = Counter(mod3)
     if counts:
-        dom = max(counts, key=counts.get)
+        dom = max(counts, key=lambda axis: (counts[axis], -axis))
         return dom, MOD3_AXIS_NAMES[dom]
     return 0, "Stasis"
 

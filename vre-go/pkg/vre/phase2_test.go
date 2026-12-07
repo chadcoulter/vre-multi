@@ -4,6 +4,31 @@ import (
 	"testing"
 )
 
+func TestPhase2Identity(t *testing.T) {
+    p := func(n string) ASTNode { return &Proposition{Name:n} }
+    v := func(n string) ASTNode { return &Variable{Name:n} }
+    q := func(n string,b ASTNode) ASTNode { return &Quantifier{QuantType:QuantifierForall, Var:n, Body:b} }
+    pair := func(a,b ASTNode) ASTNode { return &Function{Name:"pair", Args:[]ASTNode{a,b}} }
+    neg := func(a ASTNode) ASTNode { return &Connective{Op:ConnectiveNot, Right:a} }
+    both := func(a,b ASTNode) ASTNode { return &Connective{Op:ConnectiveAnd, Left:a, Right:b} }
+    either := func(a,b ASTNode) ASTNode { return &Connective{Op:ConnectiveOr, Left:a, Right:b} }
+    for _,c := range []struct{name string; a,b ASTNode; want bool}{
+        {"capture", q("x",v("v0")), q("x",v("x")), false},
+        {"scope", pair(q("x",v("x")),v("x")), pair(q("x",v("x")),v("v0")), false},
+        {"same display", p("A"), v("A"), false},
+        {"nested collision", both(p("A"),v("A")), p("A"), false},
+        {"atomic negation", neg(p("A")), p("A"), false},
+        {"triple negation", neg(neg(neg(p("A")))), neg(p("A")), true},
+        {"case sensitive", p("A"), p("a"), false},
+        {"alpha positive", q("x",v("x")), q("y",v("y")), true},
+        {"deep De Morgan", neg(both(p("A"),both(p("B"),p("C")))), either(neg(p("A")),either(neg(p("B")),neg(p("C")))), true},
+        {"idempotent", both(p("A"),p("A")), p("A"), true},
+    } { t.Run(c.name,func(t *testing.T){
+        if Equivalent(c.a,c.b)!=c.want { t.Error("wrong equivalence") }
+        if (SemanticCacheKey(c.a,[]byte("key"))==SemanticCacheKey(c.b,[]byte("key")))!=c.want { t.Error("wrong key relation") }
+    }) }
+}
+
 // TestCanonicalize tests AST canonicalization
 func TestCanonicalize(t *testing.T) {
 	// Test commutative: A ∧ B ≡ B ∧ A

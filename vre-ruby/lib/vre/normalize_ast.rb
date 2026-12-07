@@ -1,295 +1,151 @@
-#!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Phase 2: Semantic Equivalence - Canonicalization for Ruby VRE
-
+require 'json'
+require 'openssl'
 require_relative 'phase1'
 
 module VRE
   module Phase1
-    # Canonicalize applies all canonicalization rules to produce a canonical form
-    def canonicalize(node)
-      # 1. Push negations inward (to NNF) if needed
-      node = push_negations_inward(node)
+    module_function
 
-      # 2. Flatten nested associative connectives (AND/OR)
-      node = flatten_associative(node)
+    def map_children(node, &visit)
+      case node
+      when Proposition, Function
+        node.class.new(name: node.name, args: Array(node.args).map(&visit))
+      when Connective
+        Connective.new(op: node.op, left: node.left && visit.call(node.left), right: node.right && visit.call(node.right))
+      when Quantifier
+        Quantifier.new(quant_type: node.quant_type, var: node.var, body: visit.call(node.body))
+      when Conditional
+        Conditional.new(condition: visit.call(node.condition), then_branch: visit.call(node.then_branch),
+                        else_branch: visit.call(node.else_branch))
+      else
+        node
+      end
+    end
 
-      # 3. Sort commutative connectives (AND/OR) for deterministic ordering
-      node = sort_commutative(node)
+    def structure(node)
+      case node
+      when nil then nil
+      when Proposition, Function then [node.node_type, node.name, Array(node.args).map { |a| structure(a) }]
+      when Variable then [:variable, node.name]
+      when Literal then [:literal, node.value]
+      when Connective then [:connective, node.op, structure(node.left), structure(node.right)]
+      when Quantifier then [:quantifier, node.quant_type, node.var, structure(node.body)]
+      when Conditional then [:conditional, structure(node.condition), structure(node.then_branch), structure(node.else_branch)]
+      else raise TypeError, "unexpected AST node: #{node.class}"
+      end
+    end
 
-      # 4. Apply alpha-equivalence normalization (rename bound vars)
-      node = alpha_normalize(node)
+    def structural_key(node)
+      JSON.generate(structure(node), max_nesting: false)
+    end
 
-      # 5. Simplify
-      node = simplify(node)
+    def push_negations_inward(node)
+      if node.is_a?(Connective) && node.op == :not
+        rewritten = negate(node)
+        return push_negations_inward(rewritten) unless rewritten.equal?(node)
+        return Literal.new(value: !is_literal_true(node.right)) if node.right.is_a?(Literal)
+      end
+      map_children(node) { |child| push_negations_inward(child) }
+    end
 
+    def collect_operands(node, op)
+      return [] if node.nil?
+      return [node] unless node.is_a?(Connective) && node.op == op
+      collect_operands(node.left, op) + collect_operands(node.right, op)
+    end
+
+    def build_tree(operands, op)
+      return Literal.new(value: op == :and) if operands.empty?
+      operands.reverse_each.reduce { |tree, arg| Connective.new(op: op, left: arg, right: tree) }
+    end
+
+    def flatten_associative(node)
+      if node.is_a?(Connective) && %i[and or].include?(node.op)
+        return build_tree(collect_operands(node, node.op).map { |a| flatten_associative(a) }, node.op)
+      end
+      map_children(node) { |child| flatten_associative(child) }
+    end
+
+    def sort_commutative(node)
+      if node.is_a?(Connective) && %i[and or].include?(node.op)
+        args = collect_operands(node, node.op).map { |a| sort_commutative(a) }
+        return build_tree(args.sort_by { |a| structural_key(a) }, node.op)
+      end
+      map_children(node) { |child| sort_commutative(child) }
+    end
+
+    class AlphaNormalizer
+      def normalize(node)
+        visit(node, {}, 0, node.variables.to_set)
+      end
+
+      private
+
+      def visit(node, env, depth, free)
+        case node
+        when Quantifier
+          depth += 1 while free.include?("v#{depth}")
+          name = "v#{depth}"
+          body = visit(node.body, env.merge(node.var => name), depth + 1, free)
+          Quantifier.new(quant_type: node.quant_type, var: name, body: body)
+        when Variable then Variable.new(name: env.fetch(node.name, node.name))
+        else Phase1.map_children(node) { |child| visit(child, env, depth, free) }
+        end
+      end
+    end
+
+    def alpha_normalize(node)
+      AlphaNormalizer.new.normalize(node)
+    end
+
+    def reduce_ast(node)
+      node = map_children(node) { |child| reduce_ast(child) }
+      return node unless node.is_a?(Connective)
+      op, a, b = node.op, node.left, node.right
+      if %i[and or].include?(op)
+        identity = op == :and
+        unique = {}
+        collect_operands(node, op).each do |arg|
+          if arg.is_a?(Literal)
+            return Literal.new(value: !identity) if is_literal_true(arg) != identity
+          else
+            unique[structural_key(arg)] = arg
+          end
+        end
+        return build_tree(unique.values_at(*unique.keys.sort), op)
+      end
+      return Literal.new(value: true) if op == :iff && structural_key(a) == structural_key(b)
+      if %i[implies iff].include?(op)
+        if b.is_a?(Literal)
+          return Connective.new(op: :not, right: a) unless is_literal_true(b)
+          return op == :implies ? Literal.new(value: true) : a
+        end
+        if a.is_a?(Literal)
+          return b if is_literal_true(a)
+          return op == :implies ? Literal.new(value: true) : Connective.new(op: :not, right: b)
+        end
+      end
       node
     end
 
-    module_function :canonicalize
-
-    # PushNegationsInward pushes negations inward (to NNF) without adding negations
-    def push_negations_inward(node)
-      case node
-      when Connective
-        if node.op == ConnectiveType::NOT
-          # This is a negation - apply De Morgan
-          negate(node)
-        else
-          # Recursively process children
-          new_left = push_negations_inward(node.left) if node.left
-          new_right = push_negations_inward(node.right) if node.right
-          Connective.new(op: node.op, left: new_left, right: new_right)
-        end
-
-      when Quantifier
-        Quantifier.new(
-          quant_type: node.quant_type,
-          var: node.var,
-          body: push_negations_inward(node.body)
-        )
-
-      when Conditional
-        Conditional.new(
-          condition: push_negations_inward(node.condition),
-          then_branch: push_negations_inward(node.then_branch),
-          else_branch: push_negations_inward(node.else_branch)
-        )
-
-      when Proposition, Function
-        new_args = (node.args || []).map { |arg| push_negations_inward(arg) }
-        if node.is_a?(Proposition)
-          Proposition.new(name: node.name, args: new_args)
-        else
-          Function.new(name: node.name, args: new_args)
-        end
-
-      else
-        node
+    def canonicalize(node)
+      # Folding can remove a free name or introduce a new negation.
+      loop do
+        result = reduce_ast(alpha_normalize(push_negations_inward(node)))
+        return result if structural_key(result) == structural_key(node)
+        node = result
       end
     end
 
-    module_function :push_negations_inward
-
-    # FlattenAssociative flattens nested AND/OR connectives
-    # (A ∧ B) ∧ C  →  A ∧ B ∧ C
-    # (A ∨ B) ∨ C  →  A ∨ B ∨ C
-    def flatten_associative(node)
-      case node
-      when Connective
-        if node.op == ConnectiveType::AND || node.op == ConnectiveType::OR
-          operands = collect_operands(node, node.op)
-          # Recursively flatten each operand
-          flattened = operands.map { |op| flatten_associative(op) }
-          # Rebuild as right-associative tree
-          build_tree(flattened, node.op)
-        else
-          # Recursively process children
-          new_left = flatten_associative(node.left) if node.left
-          new_right = flatten_associative(node.right) if node.right
-          Connective.new(op: node.op, left: new_left, right: new_right)
-        end
-
-      when Quantifier
-        Quantifier.new(
-          quant_type: node.quant_type,
-          var: node.var,
-          body: flatten_associative(node.body)
-        )
-
-      when Conditional
-        Conditional.new(
-          condition: flatten_associative(node.condition),
-          then_branch: flatten_associative(node.then_branch),
-          else_branch: flatten_associative(node.else_branch)
-        )
-
-      when Proposition, Function
-        new_args = (node.args || []).map { |arg| flatten_associative(arg) }
-        if node.is_a?(Proposition)
-          Proposition.new(name: node.name, args: new_args)
-        else
-          Function.new(name: node.name, args: new_args)
-        end
-
-      else
-        node
-      end
-    end
-
-    module_function :flatten_associative
-
-    # Collect operands of the same connective type recursively
-    def collect_operands(node, op)
-      result = []
-      case node
-      when Connective
-        if node.op == op
-          result.concat(collect_operands(node.left, op))
-          result.concat(collect_operands(node.right, op)) if node.right
-        else
-          result << node
-        end
-      else
-        result << node
-      end
-      result
-    end
-
-    module_function :collect_operands
-
-    # Build a right-associative tree from operands
-    def build_tree(operands, op)
-      return Literal.new(value: true) if operands.empty?
-      return operands.first if operands.length == 1
-
-      # Right-associative: A ∧ (B ∧ C)
-      Connective.new(
-        op: op,
-        left: operands.first,
-        right: build_tree(operands[1..], op)
-      )
-    end
-
-    module_function :build_tree
-
-    # SortCommutative sorts operands of commutative connectives (AND, OR)
-    def sort_commutative(node)
-      case node
-      when Connective
-        if node.op == ConnectiveType::AND || node.op == ConnectiveType::OR
-          operands = collect_operands(node, node.op)
-          # Sort by string representation for deterministic order
-          operands.sort_by!(&:to_s)
-          build_tree(operands, node.op)
-        else
-          new_left = sort_commutative(node.left) if node.left
-          new_right = sort_commutative(node.right) if node.right
-          Connective.new(op: node.op, left: new_left, right: new_right)
-        end
-
-      when Quantifier
-        Quantifier.new(
-          quant_type: node.quant_type,
-          var: node.var,
-          body: sort_commutative(node.body)
-        )
-
-      when Conditional
-        Conditional.new(
-          condition: sort_commutative(node.condition),
-          then_branch: sort_commutative(node.then_branch),
-          else_branch: sort_commutative(node.else_branch)
-        )
-
-      when Proposition, Function
-        new_args = (node.args || []).map { |arg| sort_commutative(arg) }
-        if node.is_a?(Proposition)
-          Proposition.new(name: node.name, args: new_args)
-        else
-          Function.new(name: node.name, args: new_args)
-        end
-
-      else
-        node
-      end
-    end
-
-    module_function :sort_commutative
-
-    # AlphaNormalize renames bound variables to canonical names (v0, v1, v2...)
-    def alpha_normalize(node)
-      normalizer = AlphaNormalizer.new
-      normalizer.normalize(node)
-    end
-
-    module_function :alpha_normalize
-
-    class AlphaNormalizer
-      def initialize
-        @var_counter = 0
-        @var_map = {}
-      end
-
-      def normalize(node)
-        case node
-        when Variable
-          if @var_map.key?(node.name)
-            Variable.new(name: @var_map[node.name])
-          else
-            node
-          end
-
-        when Proposition
-          new_args = (node.args || []).map { |arg| normalize(arg) }
-          Proposition.new(name: node.name, args: new_args)
-
-        when Function
-          new_args = (node.args || []).map { |arg| normalize(arg) }
-          Function.new(name: node.name, args: new_args)
-
-        when Connective
-          Connective.new(
-            op: node.op,
-            left: node.left ? normalize(node.left) : nil,
-            right: node.right ? normalize(node.right) : nil
-          )
-
-        when Quantifier
-          # Assign canonical name to bound variable
-          canonical = "v#{@var_counter}"
-          @var_counter += 1
-          old_map = @var_map.dup
-          @var_map[node.var] = canonical
-
-          body = normalize(node.body)
-          @var_map = old_map
-          Quantifier.new(
-            quant_type: node.quant_type,
-            var: canonical,
-            body: body
-          )
-
-        when Conditional
-          Conditional.new(
-            condition: normalize(node.condition),
-            then_branch: normalize(node.then_branch),
-            else_branch: normalize(node.else_branch)
-          )
-
-        when Proposition, Function
-          new_args = (node.args || []).map { |arg| normalize(arg) }
-          if node.is_a?(Proposition)
-            Proposition.new(name: node.name, args: new_args)
-          else
-            Function.new(name: node.name, args: new_args)
-          end
-
-        else
-          node
-        end
-      end
-    end
-
-    module_function :alpha_normalize
-
-    # Equivalent checks if two AST nodes are semantically equivalent
     def equivalent(a, b)
-      canonicalize(a).to_s == canonicalize(b).to_s
+      structural_key(canonicalize(a)) == structural_key(canonicalize(b))
     end
 
-    module_function :equivalent
-
-    # SemanticCacheKey generates a semantic cache key from an AST node
     def semantic_cache_key(node, secret)
-      require 'openssl'
-      canonical = canonicalize(node)
-      serialized = canonical.to_s
-      OpenSSL::HMAC.hexdigest('BLAKE2b512', secret, serialized)
+      OpenSSL::HMAC.hexdigest('BLAKE2b512', secret, structural_key(canonicalize(node)))
     end
-
-    module_function :semantic_cache_key
 
     # Convenience functions for common equivalences
     def commutative_equiv(a, b)

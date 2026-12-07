@@ -1,0 +1,10 @@
+# Generated outputs; retain source, lockfiles, fixtures, and proof scripts.
+/photonic-vre-rust/target/
+/vre-lean/.lake/
+/core/build/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/

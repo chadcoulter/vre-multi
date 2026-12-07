@@ -12,6 +12,43 @@ class Phase2Test < Minitest::Test
   include VRE
   include VRE::Phase1
 
+  def p(n) = Proposition.new(name: n)
+  def v(n) = Variable.new(name: n)
+  def q(n,b) = Quantifier.new(quant_type: :forall, var: n, body: b)
+  def pair(a,b) = Function.new(name: "pair", args: [a,b])
+  def neg(a) = Connective.new(op: :not, right: a)
+  def both(a,b) = Connective.new(op: :and, left: a, right: b)
+  def either(a,b) = Connective.new(op: :or, left: a, right: b)
+
+  def test_phase2_identity
+    [
+      ["capture", q("x",v("v0")), q("x",v("x")), false],
+      ["scope", pair(q("x",v("x")),v("x")), pair(q("x",v("x")),v("v0")), false],
+      ["same display", p("A"), v("A"), false],
+      ["nested collision", both(p("A"),v("A")), p("A"), false],
+      ["atomic negation", neg(p("A")), p("A"), false],
+      ["triple negation", neg(neg(neg(p("A")))), neg(p("A")), true],
+      ['mixed nested sort', both(either(p('A'),p('B')),p('Z')), both(p('Z'),either(p('B'),p('A'))), true],
+      ['flat duplicates', both(p('A'),both(p('A'),p('B'))), both(p('B'),p('A')), true],
+      ['quantified duplicates', both(q('x',v('x')),q('y',v('y'))), q('z',v('z')), true],
+      ['bound arg', q('v0',pair(v('v0'),v('w'))), q('z',pair(v('z'),v('w'))), true],
+      ['shadowing', q('x',q('x',v('x'))), q('a',q('b',v('a'))), false],
+      ['boolean literal', neg(Literal.new(value: true)), Literal.new(value: false), true],
+      ['boolean identity', both(p('A'),Literal.new(value: true)), p('A'), true],
+      ['typed literal', Literal.new(value: '1'), Literal.new(value: 1), false],
+      ["case sensitive", p("A"), p("a"), false],
+      ["alpha positive", q("x",v("x")), q("y",v("y")), true],
+      ["deep De Morgan", neg(both(p("A"),both(p("B"),p("C")))), either(neg(p("A")),either(neg(p("B")),neg(p("C")))), true],
+      ["idempotent", both(p("A"),p("A")), p("A"), true],
+    ].each do |name,a,b,want|
+      ca, cb = canonicalize(a), canonicalize(b)
+      assert_equal ca, canonicalize(ca), name
+      assert_equal want, ca == cb, name
+      assert_equal want, equivalent(a,b), name
+      assert_equal want, semantic_cache_key(a,"key") == semantic_cache_key(b,"key"), name
+    end
+  end
+
   def test_canonicalize
     # Test commutative: A ∧ B ≡ B ∧ A
     and_ab = Connective.new(op: ConnectiveType::AND, left: Proposition.new(name: "A"), right: Proposition.new(name: "B"))

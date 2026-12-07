@@ -3,8 +3,6 @@
 
 # Phase 2 tests for Python VRE - Semantic Equivalence
 
-import sys
-sys.path.insert(0, '/mnt/c/Users/ccoulter/Documents/GitHub/vre-multi/photonic-vre')
 
 from photonic_vre.phase1 import (
     Proposition, Variable, Function, Connective, Quantifier, Conditional, Literal,
@@ -196,7 +194,42 @@ def test_convenience_equivs():
     print("✓ test_convenience_equivs")
 
 
+def test_phase2_identity():
+    p, v = Proposition, Variable
+    def q(name, body): return Quantifier(QuantifierType.FORALL, name, body)
+    def pair(a, b): return Function("pair", [a, b])
+    def neg(a): return Connective(ConnectiveType.NOT, None, a)
+    def both(a, b): return Connective(ConnectiveType.AND, a, b)
+    def either(a, b): return Connective(ConnectiveType.OR, a, b)
+    for name, a, b, expected in [
+        ('capture', q("x",v("v0")), q("x",v("x")), False),
+        ('scope', pair(q("x",v("x")),v("x")), pair(q("x",v("x")),v("v0")), False),
+        ('same display', p("A"), v("A"), False),
+        ('nested collision', both(p("A"),v("A")), p("A"), False),
+        ('atomic negation', neg(p("A")), p("A"), False),
+        ('triple negation', neg(neg(neg(p("A")))), neg(p("A")), True),
+        ('mixed nested sort', both(either(p('A'),p('B')),p('Z')), both(p('Z'),either(p('B'),p('A'))), True),
+        ('flat duplicates', both(p('A'),both(p('A'),p('B'))), both(p('B'),p('A')), True),
+        ('quantified duplicates', both(q('x',v('x')),q('y',v('y'))), q('z',v('z')), True),
+        ('bound arg', q('v0',pair(v('v0'),v('w'))), q('z',pair(v('z'),v('w'))), True),
+        ('shadowing', q('x',q('x',v('x'))), q('a',q('b',v('a'))), False),
+        ('boolean literal', neg(Literal(True)), Literal(False), True),
+        ('boolean identity', both(p('A'),Literal(True)), p('A'), True),
+        ('typed literal', Literal('1'), Literal(1), False),
+        ('case sensitive', p("A"), p("a"), False),
+        ('alpha positive', q("x",v("x")), q("y",v("y")), True),
+        ('deep De Morgan', neg(both(p("A"),both(p("B"),p("C")))), either(neg(p("A")),either(neg(p("B")),neg(p("C")))), True),
+        ('idempotent', both(p("A"),p("A")), p("A"), True),
+    ]:
+        ca, cb = canonicalize(a), canonicalize(b)
+        assert ca == canonicalize(ca), name
+        assert (ca == cb) == expected, name
+        assert equivalent(a, b) == expected, name
+        assert (semantic_cache_key(a, b"key") == semantic_cache_key(b, b"key")) == expected, name
+
+
 def run_all_tests():
+    test_phase2_identity()
     test_canonicalize()
     test_flatten_associative()
     test_sort_commutative()

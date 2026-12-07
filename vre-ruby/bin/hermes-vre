@@ -28,8 +28,10 @@ begin
     line.delete_suffix!("\r") if line.delete_suffix!("\n")
     record = if line.bytesize > 8192
                {reason: 'input_limit', route: 'block'}
+             elsif !line.force_encoding(Encoding::UTF_8).valid_encoding?
+               {route: 'block', reason: 'invalid_encoding', output: '', cache_hit: false}
              else
-               rt.turn(ctx, line.force_encoding(Encoding::UTF_8), tool)
+               rt.turn(ctx, line, tool)
              end
     STDOUT.puts VRE::Phase4.json(record)
   end

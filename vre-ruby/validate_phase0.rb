@@ -10,7 +10,7 @@ require_relative 'lib/vre/phase1'
 include VRE
 
 def load_test_vectors
-  path = File.join(__dir__, '..', 'vre-test-suite', 'test_vectors.json')
+  path = ENV.fetch('VRE_TEST_VECTORS') { File.join(__dir__, '..', 'vre-test-suite', 'test_vectors.json') }
   JSON.parse(File.read(path))
 end
 

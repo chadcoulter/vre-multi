@@ -579,7 +579,16 @@ class Substitution(dict):
             # Don't substitute bound variable
             new_subst = {k: v for k, v in self.items() if k != node.var}
             new_subst = Substitution(new_subst)
-            return Quantifier(node.quant_type, node.var, new_subst.apply(node.body))
+            binder, body = node.var, node.body
+            used = set(free_vars(body))
+            incoming = {v for k, term in new_subst.items() if k in used for v in free_vars(term)}
+            if binder in incoming:
+                fresh = binder + "_"
+                while fresh in used or fresh in incoming or fresh in new_subst:
+                    fresh += "_"
+                body = Substitution({binder: Variable(fresh)}).apply(body)
+                binder = fresh
+            return Quantifier(node.quant_type, binder, new_subst.apply(body))
         
         if isinstance(node, Conditional):
             return Conditional(
@@ -598,8 +607,7 @@ class Substitution(dict):
         for k, v in self.items():
             result[k] = v
         for k, v in other.items():
-            if k not in result:
-                result[k] = self.apply(v)
+            result[k] = self.apply(v)
         return result
 
 
